@@ -1,0 +1,185 @@
+import CurrencyShared
+import SwiftUI
+import UIKit
+
+/// Renders shared converter state and owns the keyboard focus and picker presentation.
+struct ConverterScreen: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @FocusState private var amountFocused: Bool
+    @StateObject private var model = ConverterScreenModel()
+    @State private var picker: CurrencyPicker?
+    @State private var showsSupport = false
+
+    private var usesTabletLayout: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad && horizontalSizeClass == .regular
+    }
+
+    var body: some View {
+        NavigationStack {
+            ConverterPage(
+                maxContentWidth: usesTabletLayout ? ConverterTheme.Size.tabletScreenMaxWidth
+                    : ConverterTheme.Size.screenMaxWidth
+            ) {
+                Text("converter_title")
+                    .font(usesTabletLayout ? ConverterTheme.Typography.tabletTitle : ConverterTheme.Typography.screenTitle)
+                    .foregroundStyle(ConverterTheme.Colors.ink)
+                    .accessibilityAddTraits(.isHeader)
+                    .multilineTextAlignment(.center)
+                ticket
+                QuickAmounts(values: model.actions.quickAmounts, amount: model.state.amount) { amount in
+                    amountFocused = false
+                    model.actions.setAmount(amount: amount)
+                }
+                ConverterPrimaryButton(title: "convert", action: convert)
+                    .disabled(model.state.result is ConversionUiResultLoading)
+                Button {
+                    showsSupport = true
+                } label: {
+                    Text("privacy_support")
+                        .font(ConverterTheme.Typography.compactLabel)
+                        .frame(minHeight: ConverterTheme.Size.touchTarget)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("converterPrivacySupport")
+                .sheet(isPresented: $showsSupport) {
+                    ConverterSupportSheet()
+                }
+            }
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("done", action: convert)
+                }
+            }
+            .sheet(item: $picker) { selectedPicker in
+                CurrencyPickerScreen(
+                    picker: selectedPicker,
+                    selection: selectedPicker == .source ? model.state.fromCode : model.state.toCode,
+                    actions: model.actions
+                )
+            }
+            .onReceive(model.$state) { state in
+                if let announcement = resultAnnouncement(for: state) {
+                    UIAccessibility.post(notification: .announcement, argument: announcement)
+                }
+            }
+        }
+    }
+
+    private var ticket: some View {
+        let row = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: ConverterTheme.Spacing.row))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: ConverterTheme.Spacing.row))
+        return ConverterTicket(rateRequestCount: model.state.rateRequestCount) {
+            row {
+                ConverterAmountField(
+                    amount: Binding(get: { model.state.amount }, set: { model.actions.setAmount(amount: $0) }),
+                    focus: $amountFocused,
+                    error: model.state.amountError.map(amountErrorText),
+                    font: usesTabletLayout ? ConverterTheme.Typography.tabletNumber : ConverterTheme.Typography.input
+                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+                currencySelector(.source, code: model.state.fromCode)
+            }
+        } destination: {
+            row {
+                resultContent
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                currencySelector(.target, code: model.state.toCode)
+            }
+        } onSwap: {
+            model.actions.swapCurrencies()
+        }
+    }
+
+    private func currencySelector(_ destination: CurrencyPicker, code: String) -> some View {
+        ConverterCurrencySelector(
+            title: destination.label,
+            code: code,
+            identifier: destination == .source ? "converterSource" : "converterTarget",
+            style: destination == .source ? .source : .destination
+        ) {
+            amountFocused = false
+            picker = destination
+        }
+    }
+
+    private var resultContent: some View {
+        VStack(alignment: .leading, spacing: ConverterTheme.Spacing.label) {
+            Text("target_currency")
+                .font(ConverterTheme.Typography.label)
+                .foregroundStyle(ConverterTheme.Colors.onResult.opacity(0.82))
+
+            if let success = model.state.result as? ConversionUiResultSuccess {
+                Text(resultAmount(success))
+                    .textSelection(.enabled)
+                    .accessibilityLabel(resultAnnouncementText(success))
+                    .accessibilityIdentifier("converterResult")
+                    .font(usesTabletLayout ? ConverterTheme.Typography.tabletNumber : ConverterTheme.Typography.result)
+            } else {
+                Text(verbatim: "—")
+                    .font(usesTabletLayout ? ConverterTheme.Typography.tabletNumber : ConverterTheme.Typography.result)
+                    .accessibilityHidden(true)
+            }
+
+            resultCaption
+                .font(ConverterTheme.Typography.compactLabel)
+                .foregroundStyle(ConverterTheme.Colors.onResult.opacity(0.82))
+        }
+    }
+
+    @ViewBuilder
+    private var resultCaption: some View {
+        switch model.state.result {
+        case let success as ConversionUiResultSuccess:
+            if let date = success.rateDate {
+                Text(String(format: String(localized: "rate_date"), locale: locale, date))
+            } else {
+                Text("same_currency")
+            }
+        case let failure as ConversionUiResultFailure:
+            Text(conversionErrorText(failure.reason))
+        case is ConversionUiResultLoading:
+            HStack(spacing: ConverterTheme.Spacing.compact) {
+                CoinLoadingIndicator()
+                Text("loading")
+            }
+        default:
+            Text("result_placeholder")
+        }
+    }
+
+    private func convert() {
+        amountFocused = false
+        model.actions.convert()
+    }
+
+    private func resultAmount(_ success: ConversionUiResultSuccess) -> String {
+        success.convertedAmount.formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+    }
+
+    private func resultAnnouncementText(_ success: ConversionUiResultSuccess) -> String {
+        "\(resultAmount(success)) \(success.toCode)"
+    }
+
+    private func resultAnnouncement(for state: ConverterUiState) -> String? {
+        if let error = state.amountError { return amountErrorText(error) }
+        if let success = state.result as? ConversionUiResultSuccess { return resultAnnouncementText(success) }
+        if let failure = state.result as? ConversionUiResultFailure { return conversionErrorText(failure.reason) }
+        return nil
+    }
+
+    private func amountErrorText(_ error: AmountUiError) -> String {
+        error == .missing ? String(localized: "amount_missing") : String(localized: "amount_invalid")
+    }
+
+    private func conversionErrorText(_ error: ConversionUiError) -> String {
+        switch error {
+        case .connection: String(localized: "connection_error")
+        case .rateLimited: String(localized: "rate_limited")
+        default: String(localized: "rate_error")
+        }
+    }
+}

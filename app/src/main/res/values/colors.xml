@@ -7,6 +7,8 @@
     <color name="primary_text">#171717</color>
     <color name="secondary_text">#746C62</color>
     <color name="outline">#E4DED4</color>
+    <color name="amount_field_outline">#918476</color>
+    <color name="amount_field_error">#9C2424</color>
     <color name="result_surface">#FFF1A8</color>
     <color name="result_text">#171717</color>
     <color name="result_accent">#725C00</color>

@@ -15,17 +15,4 @@
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_graph" />
 
-    <ProgressBar
-        android:id="@+id/pg_main"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
-
-    <ImageView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:contentDescription="@string/image"
-        android:src="@drawable/ic_baseline_signal_cellular_connected_no_internet_4_bar_24"
-        android:visibility="gone" />
-
 </LinearLayout>

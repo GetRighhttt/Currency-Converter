@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:letterSpacing="0.16"
             android:text="@string/brand_label"
-            android:textColor="@color/brand_yellow_deep"
+            android:textColor="@color/result_accent"
             android:textSize="12sp"
             android:textStyle="bold" />
 

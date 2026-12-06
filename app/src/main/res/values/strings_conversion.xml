@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="amount_required">Enter an amount to convert.</string>
+    <string name="amount_invalid">Enter a valid amount of zero or more.</string>
+    <string name="exchange_rates_unavailable">Couldn’t get an exchange rate. Try again.</string>
+</resources>

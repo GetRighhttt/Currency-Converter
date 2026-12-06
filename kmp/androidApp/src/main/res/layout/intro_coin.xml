@@ -1,0 +1,27 @@
+<androidx.constraintlayout.motion.widget.MotionLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:layoutDescription="@xml/intro_coin_motion">
+
+    <ImageView
+        android:id="@+id/coin_bubbles"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/coin_bubbles" />
+
+    <ImageView
+        android:id="@+id/intro_coin"
+        android:layout_width="@dimen/intro_coin_size"
+        android:layout_height="@dimen/intro_coin_size"
+        android:importantForAccessibility="no"
+        android:src="@drawable/coin_mark"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.motion.widget.MotionLayout>

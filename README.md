@@ -2,24 +2,51 @@
 
 ![Gold and silver coins flow through a green glass lens](docs/readme-header.jpg)
 
-An Android currency converter that retrieves exchange-rate estimates from APILayer. The app uses XML layouts and supports light and dark themes.
+The [Kotlin Multiplatform app](kmp/README.md) runs on Android, iPhone, and iPad. It uses Frankfurter exchange rates and calculates conversions on the device. Enter an amount, choose two currencies, and tap Convert.
+
+## Light and dark mode
+
+<table>
+  <thead>
+    <tr><th>Device</th><th>Light</th><th>Dark</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">iPhone</th>
+      <td><img src="docs/screenshots/kmp/iphone-light.png" width="240" alt="iPhone calculator in light mode" /></td>
+      <td><img src="docs/screenshots/kmp/iphone-dark.png" width="240" alt="iPhone calculator in dark mode" /></td>
+    </tr>
+    <tr>
+      <th scope="row">Android</th>
+      <td><img src="docs/screenshots/kmp/android-light.png" width="240" alt="Android calculator in light mode" /></td>
+      <td><img src="docs/screenshots/kmp/android-dark.png" width="240" alt="Android calculator in dark mode" /></td>
+    </tr>
+    <tr>
+      <th scope="row">iPad</th>
+      <td><img src="docs/screenshots/kmp/ipad-light.png" width="240" alt="iPad calculator in light mode" /></td>
+      <td><img src="docs/screenshots/kmp/ipad-dark.png" width="240" alt="iPad calculator in dark mode" /></td>
+    </tr>
+  </tbody>
+</table>
+
+## Original Android app
+
+The original app in `app/` uses XML layouts and APILayer exchange rates.
 
 <p align="center">
-  <img src="docs/screenshots/welcome-light.png" width="46%" alt="Currency Converter welcome screen" />
-  <img src="docs/screenshots/converter-light.png" width="46%" alt="Currency Converter conversion screen" />
+  <img src="docs/screenshots/converter.png" width="46%" alt="Calculator showing the amount, currency controls, and conversion result" />
+  <img src="docs/screenshots/currency-picker.png" width="46%" alt="Currency picker showing search results by currency name and code" />
 </p>
 
-## Features
+### Features
 
-- Live currency conversion through the APILayer Exchange Rates Data API
-- Same-currency conversion without a network request
-- Loading, success, and inline error states
-- Light and dark themes
-- Connectivity awareness
-- Animated splash and navigation transitions
-- Release shrinking and obfuscation with R8
+- The app opens to the calculator with CAD and USD selected.
+- Search for currencies by name or code and swap the selected pair in one tap.
+- Exchange rates come from the APILayer Exchange Rates Data API. Same-currency conversions work offline.
+- Results clear when the amount or currency pair changes. The calculator shows amount errors beside the field and connection errors in the result area.
+- Light and dark themes support Android font scaling and announce result updates to screen readers.
 
-## Built with
+### Built with
 
 - Kotlin and XML layouts
 - Material Components and ConstraintLayout
@@ -27,18 +54,17 @@ An Android currency converter that retrieves exchange-rate estimates from APILay
 - StateFlow and Kotlin coroutines
 - Retrofit, OkHttp, and Gson
 - Dagger Hilt with KSP
-- Jetpack Navigation with Safe Args
-- View Binding
-- Gradle Kotlin DSL
+- Jetpack Navigation with Safe Args and View Binding
+- Gradle Kotlin DSL and R8
 
-## Requirements
+### Requirements
 
 - Android Studio with JDK 25
 - Android SDK 37
 - An APILayer Exchange Rates Data API key
 - Android 8.0 (API 26) or newer for the target device
 
-## Setup
+### Setup
 
 1. Clone the repository:
 
@@ -64,17 +90,13 @@ An Android currency converter that retrieves exchange-rate estimates from APILay
 
 The ignored `local.properties` file keeps credentials out of Git. An API key embedded in a client app can still be extracted. Use a backend service if the key must remain confidential.
 
-## Verification
+### Verification
 
 Run the unit tests and Android lint checks:
 
 ```bash
 ./gradlew test lintDebug
 ```
-
-## Demo
-
-https://github.com/user-attachments/assets/707d446d-3b00-47c2-aa78-1618bf320a03
 
 ## Contact
 

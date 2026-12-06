@@ -7,6 +7,7 @@ import com.example.currencyconverterapp.domain.util.Resource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import javax.inject.Inject
 
 class RepositoryImpl @Inject constructor(
@@ -31,6 +32,8 @@ class RepositoryImpl @Inject constructor(
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: IOException) {
+                Resource.Error("Unable to retrieve rates.", isConnectionFailure = true)
             } catch (e: Exception) {
                 Resource.Error(e.message ?: "Unable to retrieve rates.")
             }

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exchange_connection_error">Couldn’t load exchange rates. Check your connection and try again.</string>
+</resources>

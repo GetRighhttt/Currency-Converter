@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Currency Converter</string>
+    <string name="amount">Amount</string>
+    <string name="from_currency">From</string>
+    <string name="to_currency">To</string>
+    <string name="swap_currencies">Swap currencies</string>
+    <string name="convert">Convert</string>
+    <string name="result_empty_mark">—</string>
+    <string name="result_placeholder">Enter an amount to convert.</string>
+    <string name="rates_loading">Checking the exchange rate…</string>
+    <string name="amount_required">Enter an amount.</string>
+    <string name="amount_invalid">Enter a valid nonnegative amount.</string>
+    <string name="connection_error">We couldn’t reach the rates. Check your connection and try again.</string>
+    <string name="rates_unavailable">The rates didn’t make it this time. Tap Convert to try again.</string>
+    <string name="rates_rate_limited">Rates are taking a breather. Too many checks right now. Try again in a moment.</string>
+    <string name="rate_source">Frankfurter rate · %1$s</string>
+    <string name="same_currency">Same currency · Offline conversion</string>
+    <string name="currency_label">%1$s %2$s</string>
+    <string name="currency_choice">%1$s · %2$s</string>
+    <string name="select_from">From currency</string>
+    <string name="select_to">To currency</string>
+    <string name="search_currencies">Search by name or code</string>
+    <string name="no_currencies">No matching currencies.</string>
+    <string name="close">Close</string>
+    <string name="intro_title">Know what it costs</string>
+    <string name="intro_copy">Check prices in your own currency, wherever you travel.</string>
+    <string name="intro_start">Start converting</string>
+    <string name="pulse_coin">Tap the coin</string>
+    <string name="quick_amounts">Quick amounts</string>
+</resources>

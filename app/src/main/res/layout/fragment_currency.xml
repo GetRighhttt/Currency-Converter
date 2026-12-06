@@ -23,32 +23,20 @@
             android:layout_height="wrap_content"
             android:text="@string/choose_currency"
             android:textColor="@color/primary_text"
-            android:textSize="32sp"
+            android:textSize="24sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
-            android:id="@+id/tv_start"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/conversion_subtitle"
-            android:textColor="@color/secondary_text"
-            android:textSize="15sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tv_choose_currency" />
-
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/input_card"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="24dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tv_start">
+            app:layout_constraintTop_toBottomOf="@id/tv_choose_currency">
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/til_et"
@@ -60,7 +48,9 @@
                     app:boxCornerRadiusBottomStart="14dp"
                     app:boxCornerRadiusTopEnd="14dp"
                     app:boxCornerRadiusTopStart="14dp"
-                    app:boxStrokeColor="@color/primary_text"
+                    app:boxStrokeColor="@color/amount_field_stroke"
+                    app:boxStrokeErrorColor="@color/amount_field_error"
+                    app:errorTextColor="@color/amount_field_error"
                     app:helperText="@string/amount_helper"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -79,69 +69,76 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <androidx.constraintlayout.widget.Guideline
-                    android:id="@+id/currency_midline"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    app:layout_constraintGuide_percent="0.5" />
-
                 <TextView
                     android:id="@+id/tv_next"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="28dp"
+                    android:labelFor="@+id/btn_from_currency"
                     android:text="@string/from"
                     android:textColor="@color/secondary_text"
                     android:textSize="12sp"
                     android:textStyle="bold"
+                    app:layout_constraintEnd_toEndOf="@id/btn_from_currency"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/til_et" />
 
                 <TextView
                     android:id="@+id/tv_to"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
                     android:layout_marginTop="28dp"
+                    android:labelFor="@+id/btn_to_currency"
                     android:text="@string/to"
                     android:textColor="@color/secondary_text"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@id/currency_midline"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="@id/btn_to_currency"
                     app:layout_constraintTop_toBottomOf="@id/til_et" />
 
-                <Spinner
-                    android:id="@+id/spFromCurrency"
-                    android:layout_width="0dp"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/background_spinner"
-                    android:entries="@array/currency_codes"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="8dp"
-                    android:popupBackground="@color/surface_card"
-                    android:spinnerMode="dropdown"
-                    app:layout_constraintEnd_toStartOf="@id/currency_midline"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tv_next" />
+                <androidx.constraintlayout.widget.Barrier
+                    android:id="@+id/currency_label_bottom"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:barrierDirection="bottom"
+                    app:constraint_referenced_ids="tv_next,tv_to" />
 
-                <Spinner
-                    android:id="@+id/spToCurrency"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_from_currency"
+                    style="@style/Widget.CurrencyConverterApp.CurrencySelector"
                     android:layout_width="0dp"
-                    android:layout_height="56dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/background_spinner"
-                    android:entries="@array/currency_codes"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="8dp"
-                    android:popupBackground="@color/surface_card"
-                    android:spinnerMode="dropdown"
+                    app:layout_constraintEnd_toStartOf="@id/btn_swap_currencies"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/currency_label_bottom"
+                    tools:text="CAD" />
+
+                <ImageButton
+                    android:id="@+id/btn_swap_currencies"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/swap_currencies"
+                    android:src="@drawable/ic_swap_currencies"
+                    app:layout_constraintBottom_toBottomOf="@id/btn_from_currency"
+                    app:layout_constraintEnd_toStartOf="@id/btn_to_currency"
+                    app:layout_constraintStart_toEndOf="@id/btn_from_currency"
+                    app:layout_constraintTop_toTopOf="@id/btn_from_currency" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_to_currency"
+                    style="@style/Widget.CurrencyConverterApp.CurrencySelector"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="@id/currency_midline"
-                    app:layout_constraintTop_toBottomOf="@id/tv_to" />
+                    app:layout_constraintStart_toEndOf="@id/btn_swap_currencies"
+                    app:layout_constraintTop_toBottomOf="@id/currency_label_bottom"
+                    tools:text="USD" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -198,15 +195,31 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:accessibilityLiveRegion="polite"
                     android:textColor="@color/result_text"
                     android:text="@string/result_placeholder"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/result_label"
-                    tools:text="10.00 EUR  =  10.86 USD" />
+                    tools:text="10.86 USD" />
+
+                <TextView
+                    android:id="@+id/source_amount"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/result_text"
+                    android:textSize="15sp"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvResult"
+                    app:layout_constraintVertical_bias="0"
+                    tools:text="From 10 EUR"
+                    tools:visibility="visible" />
 
                 <ProgressBar
                     android:id="@+id/progressBar"
