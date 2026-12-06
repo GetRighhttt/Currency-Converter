@@ -1,5 +1,7 @@
 # Currency Converter
 
+![Gold and silver coins flow through a green glass lens](docs/readme-header.jpg)
+
 An Android currency converter that retrieves exchange-rate estimates from APILayer. The app uses XML layouts and supports light and dark themes.
 
 <p align="center">
