@@ -1,5 +1,6 @@
 package com.stefanbayne.currencyconverter.presentation
 
+import com.stefanbayne.currencyconverter.data.ConverterPreferences
 import com.stefanbayne.currencyconverter.data.FrankfurterRateRepository
 import com.stefanbayne.currencyconverter.data.createFrankfurterClient
 import com.stefanbayne.currencyconverter.domain.ConvertCurrency
@@ -10,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import platform.Foundation.NSUserDefaults
 
 /**
  * Creates the iOS converter on the main dispatcher and bridges its state to SwiftUI.
@@ -21,12 +23,19 @@ import kotlinx.coroutines.launch
 class IosConverter(decimalSeparator: String, groupingSeparator: String) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val client = createFrankfurterClient(Darwin)
+    private val defaults = NSUserDefaults.standardUserDefaults
+    private val preferences = ConverterPreferences(
+        read = defaults::stringForKey,
+        write = { key, value -> defaults.setObject(value, forKey = key) },
+    )
 
     val viewModel = ConverterViewModel(
-        converter = ConvertCurrency(FrankfurterRateRepository(client)),
+        converter = ConvertCurrency(FrankfurterRateRepository(client, preferences)),
         scope = scope,
         decimalSeparator = decimalSeparator,
         groupingSeparator = groupingSeparator,
+        lastPair = preferences.lastPair(),
+        savePair = preferences::savePair,
     )
 
     fun observeState(onState: (ConverterUiState) -> Unit) {

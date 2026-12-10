@@ -14,6 +14,7 @@
     <string name="rates_unavailable">The rates didn’t make it this time. Tap Convert to try again.</string>
     <string name="rates_rate_limited">Rates are taking a breather. Too many checks right now. Try again in a moment.</string>
     <string name="rate_source">Frankfurter rate · %1$s</string>
+    <string name="saved_rate">Saved rate · %1$s</string>
     <string name="same_currency">Same currency · Offline conversion</string>
     <string name="currency_label">%1$s %2$s</string>
     <string name="currency_choice">%1$s · %2$s</string>
@@ -27,4 +28,19 @@
     <string name="intro_start">Start converting</string>
     <string name="pulse_coin">Tap the coin</string>
     <string name="quick_amounts">Quick amounts</string>
+    <string name="home">Home</string>
+    <string name="choose_region">Choose a region</string>
+    <string name="regions">Regions</string>
+    <plurals name="region_currency_count">
+        <item quantity="one">%d currency</item>
+        <item quantity="other">%d currencies</item>
+    </plurals>
+    <string name="continue_conversion">Continue with</string>
+    <string name="currency_pair">%1$s → %2$s</string>
+    <string name="region_north_america">North America</string>
+    <string name="region_south_america">South America</string>
+    <string name="region_europe">Europe</string>
+    <string name="region_africa">Africa</string>
+    <string name="region_asia">Asia</string>
+    <string name="region_oceania">Oceania</string>
 </resources>

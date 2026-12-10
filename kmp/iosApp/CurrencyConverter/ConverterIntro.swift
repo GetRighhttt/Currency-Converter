@@ -3,13 +3,15 @@ import SwiftUI
 /// Centers the intro and calculator in the safe area and allows both to scroll at larger sizes.
 struct ConverterPage<Content: View>: View {
     var maxContentWidth = ConverterTheme.Size.screenMaxWidth
+    var horizontalInset = ConverterTheme.Spacing.screen
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(spacing: ConverterTheme.Spacing.section, content: content)
-                    .padding(ConverterTheme.Spacing.screen)
+                    .padding(.horizontal, horizontalInset)
+                    .padding(.vertical, ConverterTheme.Spacing.screen)
                     .frame(maxWidth: maxContentWidth)
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }

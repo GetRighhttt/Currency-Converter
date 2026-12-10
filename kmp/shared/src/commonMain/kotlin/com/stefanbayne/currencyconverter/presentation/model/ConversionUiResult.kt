@@ -15,6 +15,7 @@ sealed interface ConversionUiResult {
         val convertedAmount: Double,
         val toCode: String,
         val rateDate: String?,
+        val isSavedRate: Boolean = false,
     ) : ConversionUiResult
     data class Failure(val reason: ConversionUiError) : ConversionUiResult
 }

@@ -17,6 +17,7 @@
         A10000000000000000000008 /* ConverterIntro.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009; };
         A10000000000000000000009 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010; };
         A10000000000000000000011 /* ConverterSupportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011; };
+        A10000000000000000000012 /* RegionHomeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +33,7 @@
         A20000000000000000000009 /* ConverterIntro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConverterIntro.swift; sourceTree = "<group>"; };
         A20000000000000000000010 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
         A20000000000000000000011 /* ConverterSupportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConverterSupportSheet.swift; sourceTree = "<group>"; };
+        A20000000000000000000012 /* RegionHomeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionHomeScreen.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -57,6 +59,7 @@
             children = (
                 A20000000000000000000001 /* CurrencyConverterApp.swift */,
                 A20000000000000000000002 /* ConverterScreen.swift */,
+                A20000000000000000000012 /* RegionHomeScreen.swift */,
                 A20000000000000000000003 /* CurrencyPickerScreen.swift */,
                 A20000000000000000000007 /* ConverterTheme.swift */,
                 A20000000000000000000008 /* ConverterComponents.swift */,
@@ -149,6 +152,7 @@
             files = (
                 A10000000000000000000001 /* CurrencyConverterApp.swift in Sources */,
                 A10000000000000000000002 /* ConverterScreen.swift in Sources */,
+                A10000000000000000000012 /* RegionHomeScreen.swift in Sources */,
                 A10000000000000000000003 /* CurrencyPickerScreen.swift in Sources */,
                 A10000000000000000000006 /* ConverterTheme.swift in Sources */,
                 A10000000000000000000007 /* ConverterComponents.swift in Sources */,

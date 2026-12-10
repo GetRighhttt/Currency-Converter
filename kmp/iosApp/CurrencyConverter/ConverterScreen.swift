@@ -8,7 +8,7 @@ struct ConverterScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @FocusState private var amountFocused: Bool
-    @StateObject private var model = ConverterScreenModel()
+    @ObservedObject var model: ConverterScreenModel
     @State private var picker: CurrencyPicker?
     @State private var showsSupport = false
 
@@ -17,53 +17,52 @@ struct ConverterScreen: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ConverterPage(
-                maxContentWidth: usesTabletLayout ? ConverterTheme.Size.tabletScreenMaxWidth
-                    : ConverterTheme.Size.screenMaxWidth
-            ) {
-                Text("converter_title")
-                    .font(usesTabletLayout ? ConverterTheme.Typography.tabletTitle : ConverterTheme.Typography.screenTitle)
-                    .foregroundStyle(ConverterTheme.Colors.ink)
-                    .accessibilityAddTraits(.isHeader)
-                    .multilineTextAlignment(.center)
-                ticket
-                QuickAmounts(values: model.actions.quickAmounts, amount: model.state.amount) { amount in
-                    amountFocused = false
-                    model.actions.setAmount(amount: amount)
-                }
-                ConverterPrimaryButton(title: "convert", action: convert)
-                    .disabled(model.state.result is ConversionUiResultLoading)
-                Button {
-                    showsSupport = true
-                } label: {
-                    Text("privacy_support")
-                        .font(ConverterTheme.Typography.compactLabel)
-                        .frame(minHeight: ConverterTheme.Size.touchTarget)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityIdentifier("converterPrivacySupport")
-                .sheet(isPresented: $showsSupport) {
-                    ConverterSupportSheet()
-                }
+        ConverterPage(
+            maxContentWidth: usesTabletLayout ? ConverterTheme.Size.tabletScreenMaxWidth
+                : ConverterTheme.Size.screenMaxWidth
+        ) {
+            Text("converter_title")
+                .font(usesTabletLayout ? ConverterTheme.Typography.tabletTitle : ConverterTheme.Typography.screenTitle)
+                .foregroundStyle(ConverterTheme.Colors.ink)
+                .accessibilityAddTraits(.isHeader)
+                .multilineTextAlignment(.center)
+            ticket
+            QuickAmounts(values: model.actions.quickAmounts, amount: model.state.amount) { amount in
+                amountFocused = false
+                model.actions.setAmount(amount: amount)
             }
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("done", action: convert)
-                }
+            ConverterPrimaryButton(title: "convert", action: convert)
+                .disabled(model.state.result is ConversionUiResultLoading)
+            Button {
+                showsSupport = true
+            } label: {
+                Text("privacy_support")
+                    .font(ConverterTheme.Typography.compactLabel)
+                    .frame(minHeight: ConverterTheme.Size.touchTarget)
+                    .contentShape(Rectangle())
             }
-            .sheet(item: $picker) { selectedPicker in
-                CurrencyPickerScreen(
-                    picker: selectedPicker,
-                    selection: selectedPicker == .source ? model.state.fromCode : model.state.toCode,
-                    actions: model.actions
-                )
+            .accessibilityIdentifier("converterPrivacySupport")
+            .sheet(isPresented: $showsSupport) {
+                ConverterSupportSheet()
             }
-            .onReceive(model.$state) { state in
-                if let announcement = resultAnnouncement(for: state) {
-                    UIAccessibility.post(notification: .announcement, argument: announcement)
-                }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("done", action: convert)
+            }
+        }
+        .sheet(item: $picker) { selectedPicker in
+            CurrencyPickerScreen(
+                picker: selectedPicker,
+                selection: selectedPicker == .source ? model.state.fromCode : model.state.toCode,
+                actions: model.actions
+            )
+        }
+        .onReceive(model.$state) { state in
+            if let announcement = resultAnnouncement(for: state) {
+                UIAccessibility.post(notification: .announcement, argument: announcement)
             }
         }
     }
@@ -135,7 +134,7 @@ struct ConverterScreen: View {
         switch model.state.result {
         case let success as ConversionUiResultSuccess:
             if let date = success.rateDate {
-                Text(String(format: String(localized: "rate_date"), locale: locale, date))
+                Text(rateCaption(date: date, isSavedRate: success.isSavedRate))
             } else {
                 Text("same_currency")
             }
@@ -166,9 +165,20 @@ struct ConverterScreen: View {
 
     private func resultAnnouncement(for state: ConverterUiState) -> String? {
         if let error = state.amountError { return amountErrorText(error) }
-        if let success = state.result as? ConversionUiResultSuccess { return resultAnnouncementText(success) }
+        if let success = state.result as? ConversionUiResultSuccess {
+            let amount = resultAnnouncementText(success)
+            if success.isSavedRate, let date = success.rateDate {
+                return "\(amount). \(rateCaption(date: date, isSavedRate: true))"
+            }
+            return amount
+        }
         if let failure = state.result as? ConversionUiResultFailure { return conversionErrorText(failure.reason) }
         return nil
+    }
+
+    private func rateCaption(date: String, isSavedRate: Bool) -> String {
+        let format = isSavedRate ? String(localized: "saved_rate_date") : String(localized: "rate_date")
+        return String(format: format, locale: locale, date)
     }
 
     private func amountErrorText(_ error: AmountUiError) -> String {

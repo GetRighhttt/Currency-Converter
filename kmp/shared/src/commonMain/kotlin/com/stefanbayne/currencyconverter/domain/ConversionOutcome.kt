@@ -13,6 +13,7 @@ sealed interface ConversionOutcome {
         val convertedAmount: Double,
         val to: String,
         val rateDate: String?,
+        val isSavedRate: Boolean = false,
     ) : ConversionOutcome
 
     data class Failure(val reason: RateFailure) : ConversionOutcome

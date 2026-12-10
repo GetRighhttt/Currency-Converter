@@ -40,7 +40,7 @@ class ConvertCurrency(private val repository: ExchangeRateRepository) {
             is RateLookup.Found -> {
                 val converted = amount * lookup.rate
                 if (lookup.rate > 0 && converted.isFinite()) {
-                    ConversionOutcome.Success(amount, from, converted, to, lookup.date)
+                    ConversionOutcome.Success(amount, from, converted, to, lookup.date, lookup.isSavedRate)
                 } else {
                     ConversionOutcome.Failure(RateFailure.UNAVAILABLE)
                 }

@@ -55,7 +55,7 @@ import java.text.NumberFormat
  * @since 2026-12-06
  */
 @Composable
-internal fun ConverterScreen(viewModel: ConverterViewModel) {
+internal fun ConverterScreen(viewModel: ConverterViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var picker by rememberSaveable { mutableStateOf<CurrencyPicker?>(null) }
     val focus = LocalFocusManager.current
@@ -65,6 +65,9 @@ internal fun ConverterScreen(viewModel: ConverterViewModel) {
     }
 
     ConverterPage {
+        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
+            Text(stringResource(R.string.home))
+        }
         Text(
             stringResource(R.string.app_name),
             modifier = Modifier.semantics { heading() },
@@ -240,8 +243,14 @@ private fun ResultCaption(result: ConversionUiResult) {
     val caption = when (result) {
         ConversionUiResult.Idle -> stringResource(R.string.result_placeholder)
         ConversionUiResult.Loading -> stringResource(R.string.rates_loading)
-        is ConversionUiResult.Success -> result.rateDate?.let { stringResource(R.string.rate_source, it) }
-            ?: stringResource(R.string.same_currency)
+        is ConversionUiResult.Success -> {
+            val date = result.rateDate
+            when {
+                date == null -> stringResource(R.string.same_currency)
+                result.isSavedRate -> stringResource(R.string.saved_rate, date)
+                else -> stringResource(R.string.rate_source, date)
+            }
+        }
         is ConversionUiResult.Failure -> stringResource(
             when (result.reason) {
                 ConversionUiError.CONNECTION -> R.string.connection_error

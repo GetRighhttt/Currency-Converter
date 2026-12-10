@@ -9,7 +9,7 @@ struct CurrencyConverterApp: App {
         WindowGroup {
             Group {
                 if introSeen {
-                    ConverterScreen()
+                    RegionHomeScreen()
                 } else {
                     ConverterIntro { introSeen = true }
                 }

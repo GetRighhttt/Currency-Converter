@@ -32,14 +32,25 @@ class ConverterViewModel(
     private val scope: CoroutineScope,
     private val decimalSeparator: String = ".",
     private val groupingSeparator: String = ",",
+    lastPair: Pair<String, String>? = null,
+    private val savePair: (String, String) -> Unit = { _, _ -> },
 ) {
-    private val mutableState = MutableStateFlow(ConverterUiState())
+    private val mutableState = MutableStateFlow(initialState(lastPair))
     val state: StateFlow<ConverterUiState> = mutableState.asStateFlow()
     val currentState: ConverterUiState get() = mutableState.value
 
     val currencies: List<CurrencyOption> get() = currencyOptions
     val quickAmounts: List<String> = listOf("5", "10", "20", "50", "100")
     private var request: Job? = null
+
+    private fun initialState(lastPair: Pair<String, String>?): ConverterUiState {
+        if (lastPair != null && currencies.any { it.code == lastPair.first } &&
+            currencies.any { it.code == lastPair.second }
+        ) {
+            return ConverterUiState(fromCode = lastPair.first, toCode = lastPair.second)
+        }
+        return ConverterUiState()
+    }
 
     fun searchCurrencies(query: String): List<CurrencyOption> {
         val term = query.trim()
@@ -72,6 +83,7 @@ class ConverterViewModel(
     private fun selectCurrencies(from: String, to: String) {
         val previous = currentState
         if (previous.fromCode == from && previous.toCode == to) return
+        savePair(from, to)
         updateInputs(previous.copy(fromCode = from, toCode = to))
     }
 
@@ -127,6 +139,7 @@ class ConverterViewModel(
             convertedAmount = convertedAmount,
             toCode = to,
             rateDate = rateDate,
+            isSavedRate = isSavedRate,
         )
         is ConversionOutcome.Failure -> ConversionUiResult.Failure(
             when (reason) {

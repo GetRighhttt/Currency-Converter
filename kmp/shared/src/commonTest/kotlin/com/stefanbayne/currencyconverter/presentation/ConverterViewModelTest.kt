@@ -25,6 +25,33 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class ConverterViewModelTest {
     @Test
+    fun restoresThePairAndIdentifiesAConversionUsingASavedRate() = runTest {
+        var lastPair: Pair<String, String>? = null
+        val converter = ConvertCurrency { from, to ->
+            assertEquals("EUR", from)
+            assertEquals("CAD", to)
+            RateLookup.Found(1.5, "2026-12-04", isSavedRate = true)
+        }
+        val firstLaunch = ConverterViewModel(converter, this, savePair = { from, to -> lastPair = Pair(from, to) })
+        firstLaunch.selectToCurrency("EUR")
+        firstLaunch.swapCurrencies()
+        firstLaunch.setAmount("200")
+
+        val reopened = ConverterViewModel(converter, this, lastPair = lastPair)
+        assertEquals("EUR", reopened.currentState.fromCode)
+        assertEquals("CAD", reopened.currentState.toCode)
+        assertEquals("", reopened.currentState.amount)
+        reopened.setAmount("10")
+        reopened.convert()
+        advanceUntilIdle()
+
+        val result = assertIs<ConversionUiResult.Success>(reopened.currentState.result)
+        assertEquals(15.0, result.convertedAmount)
+        assertEquals("2026-12-04", result.rateDate)
+        assertTrue(result.isSavedRate)
+    }
+
+    @Test
     fun editingAmountCancelsTheActiveRequest() = runTest {
         var requestCancelled = false
         val converter = ConvertCurrency(

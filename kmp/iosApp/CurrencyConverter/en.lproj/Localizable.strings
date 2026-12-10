@@ -9,6 +9,7 @@
 "no_currencies" = "No matching currencies.";
 "result_placeholder" = "Enter an amount to convert.";
 "rate_date" = "Frankfurter rate · %@";
+"saved_rate_date" = "Saved rate · %@";
 "same_currency" = "Same currency · Offline conversion";
 "loading" = "Checking the exchange rate…";
 "convert" = "Convert";
@@ -28,7 +29,19 @@
 "privacy_rates_title" = "Exchange rates";
 "privacy_rates_body" = "The amount you enter stays on your device. To look up a rate, the app sends your selected currency codes to Frankfurter over HTTPS. Frankfurter says it does not log personal data, IP addresses, or request URLs.";
 "privacy_device_title" = "On your device";
-"privacy_device_body" = "The app saves whether you finished the intro on your device. It has no accounts, advertising, analytics, or tracking. Deleting the app removes its saved setting.";
+"privacy_device_body" = "The app saves your last currency pair, downloaded rates, and whether you finished the intro on your device. It has no accounts, advertising, analytics, or tracking. Deleting the app removes its saved data.";
 "support_title" = "Contact";
 "support_body" = "Email Stefan Bayne for help with Currency Converter or questions about privacy.";
 "privacy_online" = "View privacy policy online";
+
+"choose_region" = "Choose a region";
+"regions" = "Regions";
+"region_currency_singular" = "%lld currency";
+"region_currency_plural" = "%lld currencies";
+"continue_conversion" = "Continue with";
+"region_north_america" = "North America";
+"region_south_america" = "South America";
+"region_europe" = "Europe";
+"region_africa" = "Africa";
+"region_asia" = "Asia";
+"region_oceania" = "Oceania";

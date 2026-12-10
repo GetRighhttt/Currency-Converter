@@ -57,16 +57,41 @@ class FrankfurterRateRepositoryTest {
     }
 
     @Test
+    fun reusesTheSavedRateForTheExactPairAfterRestart() = runTest {
+        val storage = mutableMapOf<String, String>()
+        val online = MockEngine {
+            respond("""{"date":"2026-12-04","base":"CAD","quote":"USD","rate":0.75}""")
+        }
+        val preferences = ConverterPreferences(storage::get) { key, value -> storage[key] = value }
+        assertEquals(RateLookup.Found(0.75, "2026-12-04"), lookup(online, preferences))
+
+        val reopened = ConverterPreferences(storage::get) { key, value -> storage[key] = value }
+        val offline = MockEngine { throw IOException("Connection failed") }
+        assertEquals(RateLookup.Found(0.75, "2026-12-04", isSavedRate = true), lookup(offline, reopened))
+
+        val reverse = MockEngine { throw IOException("Connection failed") }
+        assertEquals(RateLookup.Failed(RateFailure.CONNECTION), lookup(reverse, reopened, "USD", "CAD"))
+
+        val throttled = MockEngine { respond("Slow down", status = HttpStatusCode.TooManyRequests) }
+        assertEquals(RateLookup.Failed(RateFailure.RATE_LIMITED), lookup(throttled, reopened))
+    }
+
+    @Test
     fun letsCancellationPropagateToTheCaller() = runTest {
         val engine = MockEngine { throw CancellationException("Request was replaced") }
 
         assertFailsWith<CancellationException> { lookup(engine) }
     }
 
-    private suspend fun lookup(engine: MockEngine): RateLookup {
+    private suspend fun lookup(
+        engine: MockEngine,
+        preferences: ConverterPreferences? = null,
+        from: String = "CAD",
+        to: String = "USD",
+    ): RateLookup {
         val client = io.ktor.client.HttpClient(engine)
         try {
-            return FrankfurterRateRepository(client).getRate("CAD", "USD")
+            return FrankfurterRateRepository(client, preferences).getRate(from, to)
         } finally {
             client.close()
             engine.close()

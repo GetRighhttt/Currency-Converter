@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 
 /**
  * Centers a page in the available safe area and lets it scroll when the content grows.
@@ -26,7 +27,10 @@ import androidx.compose.ui.Modifier
  * @since 2026-12-06
  */
 @Composable
-internal fun ConverterPage(content: @Composable ColumnScope.() -> Unit) {
+internal fun ConverterPage(
+    horizontalInset: Dp = ConverterLayout.pageInset,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding().imePadding(),
@@ -35,7 +39,7 @@ internal fun ConverterPage(content: @Composable ColumnScope.() -> Unit) {
         Column(
             modifier = Modifier.widthIn(max = ConverterLayout.maxContentWidth).fillMaxWidth()
                 .verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
-                .padding(ConverterLayout.pageInset),
+                .padding(horizontal = horizontalInset, vertical = ConverterLayout.pageInset),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(ConverterLayout.sectionGap, Alignment.CenterVertically),
             content = content

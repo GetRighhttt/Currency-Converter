@@ -1,5 +1,6 @@
 package com.stefanbayne.currencyconverter
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -15,6 +16,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewModelScope
+import com.stefanbayne.currencyconverter.data.ConverterPreferences
 import com.stefanbayne.currencyconverter.data.FrankfurterRateRepository
 import com.stefanbayne.currencyconverter.data.createFrankfurterClient
 import com.stefanbayne.currencyconverter.domain.ConvertCurrency
@@ -29,10 +31,11 @@ import java.text.DecimalFormatSymbols
  * @since 2026-12-06
  */
 class MainActivity : ComponentActivity() {
+    private val preferences by lazy { getSharedPreferences("converter", MODE_PRIVATE) }
     private val owner by viewModels<AndroidConverterViewModel> {
         val locale = resources.configuration.locales[0]
         val symbols = DecimalFormatSymbols.getInstance(locale)
-        viewModelFactory { initializer { AndroidConverterViewModel(symbols) } }
+        viewModelFactory { initializer { AndroidConverterViewModel(symbols, preferences) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,12 +44,11 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
         )
-        val preferences = getSharedPreferences("converter", MODE_PRIVATE)
         setContent {
             var introSeen by remember { mutableStateOf(preferences.getBoolean(INTRO_SEEN, false)) }
             ConverterTheme {
                 if (introSeen) {
-                    ConverterScreen(owner.converter)
+                    RegionHomeScreen(owner.converter)
                 } else {
                     ConverterIntro {
                         preferences.edit { putBoolean(INTRO_SEEN, true) }
@@ -62,13 +64,22 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private class AndroidConverterViewModel(symbols: DecimalFormatSymbols) : ViewModel() {
+private class AndroidConverterViewModel(
+    symbols: DecimalFormatSymbols,
+    preferences: SharedPreferences,
+) : ViewModel() {
     private val client = createFrankfurterClient(Android)
+    private val converterPreferences = ConverterPreferences(
+        read = { key -> preferences.getString(key, null) },
+        write = { key, value -> preferences.edit { putString(key, value) } },
+    )
     val converter = ConverterViewModel(
-        converter = ConvertCurrency(FrankfurterRateRepository(client)),
+        converter = ConvertCurrency(FrankfurterRateRepository(client, converterPreferences)),
         scope = viewModelScope,
         decimalSeparator = symbols.decimalSeparator.toString(),
-        groupingSeparator = symbols.groupingSeparator.toString()
+        groupingSeparator = symbols.groupingSeparator.toString(),
+        lastPair = converterPreferences.lastPair(),
+        savePair = converterPreferences::savePair,
     )
 
     override fun onCleared() {
