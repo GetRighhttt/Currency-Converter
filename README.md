@@ -78,8 +78,8 @@ The original app in `app/` uses XML layouts and APILayer exchange rates.
 1. Clone the repository:
 
    ```bash
-   git clone git@github.com:GetRighhttt/CurrencyConverter.git
-   cd CurrencyConverter
+   git clone git@github.com:GetRighhttt/Currency-Converter.git
+   cd Currency-Converter
    ```
 
 2. Add your credentials to the ignored `local.properties` file:
