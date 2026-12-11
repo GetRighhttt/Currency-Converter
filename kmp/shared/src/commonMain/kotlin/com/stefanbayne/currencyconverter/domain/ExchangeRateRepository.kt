@@ -1,7 +1,7 @@
 package com.stefanbayne.currencyconverter.domain
 
 /**
- * Returns the latest published reference rate for a pair of currency codes.
+ * Looks up a reference rate for a currency pair and reports the date of the rate it returns.
  *
  * @author Stefan Bayne
  * @since 2026-12-06

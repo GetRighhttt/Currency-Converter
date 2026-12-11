@@ -1,16 +1,26 @@
 package com.stefanbayne.currencyconverter
 
+import android.content.ClipData
+import android.content.Intent
+import android.os.Build
+import android.widget.Toast
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -21,14 +31,19 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -47,15 +62,21 @@ import com.stefanbayne.currencyconverter.presentation.model.ConversionUiResult
 import com.stefanbayne.currencyconverter.presentation.model.ConverterUiState
 import com.stefanbayne.currencyconverter.presentation.model.CurrencyOption
 import java.text.NumberFormat
+import kotlinx.coroutines.launch
 
 /**
- * Displays calculator state and sends user actions to the shared converter.
+ * Renders calculator state and opens the currency picker or system share sheet.
+ * The shared ViewModel owns conversion requests.
  *
  * @author Stefan Bayne
  * @since 2026-12-06
  */
 @Composable
-internal fun ConverterScreen(viewModel: ConverterViewModel, onBack: () -> Unit) {
+internal fun ConverterScreen(
+    viewModel: ConverterViewModel,
+    onBack: () -> Unit,
+    @StringRes backLabel: Int = R.string.home,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var picker by rememberSaveable { mutableStateOf<CurrencyPicker?>(null) }
     val focus = LocalFocusManager.current
@@ -66,7 +87,7 @@ internal fun ConverterScreen(viewModel: ConverterViewModel, onBack: () -> Unit) 
 
     ConverterPage {
         TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-            Text(stringResource(R.string.home))
+            Text(stringResource(backLabel))
         }
         Text(
             stringResource(R.string.app_name),
@@ -76,16 +97,38 @@ internal fun ConverterScreen(viewModel: ConverterViewModel, onBack: () -> Unit) 
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
-        ConverterTicket(
-            state = state,
-            onAmountChange = viewModel::setAmount,
-            onSwap = viewModel::swapCurrencies,
-            onConvert = convert,
-            onSelect = { side ->
-                focus.clearFocus()
-                picker = side
+        val success = state.result as? ConversionUiResult.Success
+        val locale = LocalConfiguration.current.locales[0]
+        val formattedAmount = success?.let {
+            NumberFormat.getNumberInstance(locale).apply {
+                maximumFractionDigits = 2
+            }.format(it.convertedAmount)
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(ConverterLayout.resultCaptionGap)
+        ) {
+            ConverterTicket(
+                state = state,
+                formattedAmount = formattedAmount,
+                onAmountChange = viewModel::setAmount,
+                onSwap = viewModel::swapCurrencies,
+                onConvert = convert,
+                onSelect = { side ->
+                    focus.clearFocus()
+                    picker = side
+                }
+            )
+            Column(
+                modifier = Modifier.padding(horizontal = ConverterLayout.cardInset),
+                verticalArrangement = Arrangement.spacedBy(ConverterLayout.resultActionGap)
+            ) {
+                ResultCaption(state.result)
+                if (success != null && formattedAmount != null) {
+                    ResultActions(success, state.amount.trim(), formattedAmount)
+                }
             }
-        )
+        }
         QuickAmounts(viewModel.quickAmounts, state.amount) { amount ->
             focus.clearFocus()
             viewModel.setAmount(amount)
@@ -116,6 +159,7 @@ internal fun ConverterScreen(viewModel: ConverterViewModel, onBack: () -> Unit) 
 @Composable
 private fun ConverterTicket(
     state: ConverterUiState,
+    formattedAmount: String?,
     onAmountChange: (String) -> Unit,
     onSwap: () -> Unit,
     onConvert: () -> Unit,
@@ -178,8 +222,7 @@ private fun ConverterTicket(
                                     style = MaterialTheme.typography.labelLarge,
                                     color = colors.inverseOnSurface.copy(alpha = 0.82f)
                                 )
-                                ResultValue(state.result)
-                                ResultCaption(state.result)
+                                ResultValue(formattedAmount, state.toCode)
                             }
                         },
                         selector = {
@@ -216,14 +259,10 @@ private fun TicketValues(value: @Composable () -> Unit, selector: @Composable ()
 }
 
 @Composable
-private fun ResultValue(result: ConversionUiResult) {
+private fun ResultValue(formattedAmount: String?, targetCode: String) {
     val style = MaterialTheme.typography.headlineMedium
-    if (result is ConversionUiResult.Success) {
-        val locale = LocalConfiguration.current.locales[0]
-        val formattedAmount = NumberFormat.getNumberInstance(locale).apply {
-            maximumFractionDigits = 2
-        }.format(result.convertedAmount)
-        val spokenAmount = stringResource(R.string.currency_label, formattedAmount, result.toCode)
+    if (formattedAmount != null) {
+        val spokenAmount = stringResource(R.string.currency_label, formattedAmount, targetCode)
         Text(
             formattedAmount,
             modifier = Modifier.semantics {
@@ -239,7 +278,66 @@ private fun ResultValue(result: ConversionUiResult) {
 }
 
 @Composable
+private fun ResultActions(
+    result: ConversionUiResult.Success,
+    sourceAmount: String,
+    targetAmount: String,
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val copyLabel = stringResource(R.string.copy_result)
+    val target = stringResource(R.string.currency_label, targetAmount, result.toCode)
+    val source = stringResource(R.string.currency_label, sourceAmount, result.fromCode)
+    val conversion = stringResource(R.string.share_conversion, source, target)
+    val shareText = result.rateDate?.let { date ->
+        val caption = if (result.isSavedRate) R.string.saved_rate else R.string.rate_source
+        "$conversion\n${stringResource(caption, date)}"
+    } ?: conversion
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(ConverterLayout.controlGap)) {
+        ResultAction(copyLabel, R.drawable.ic_copy) {
+            scope.launch {
+                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(copyLabel, target)))
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    Toast.makeText(context, R.string.result_copied, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        ResultAction(stringResource(R.string.share_result), R.drawable.ic_share) {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, shareText)
+            }
+            context.startActivity(Intent.createChooser(sendIntent, null))
+        }
+    }
+}
+
+@Composable
+private fun ResultAction(label: String, icon: Int, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        color = colors.secondaryContainer,
+        contentColor = colors.onSecondaryContainer,
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = ConverterLayout.actionHeight)
+                .padding(horizontal = 13.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@Composable
 private fun ResultCaption(result: ConversionUiResult) {
+    val colors = MaterialTheme.colorScheme
+    val isError = result is ConversionUiResult.Failure
     val caption = when (result) {
         ConversionUiResult.Idle -> stringResource(R.string.result_placeholder)
         ConversionUiResult.Loading -> stringResource(R.string.rates_loading)
@@ -259,8 +357,13 @@ private fun ResultCaption(result: ConversionUiResult) {
             }
         )
     }
+    val background = if (isError) {
+        Modifier.fillMaxWidth().background(colors.errorContainer, RoundedCornerShape(12.dp)).padding(10.dp)
+    } else {
+        Modifier
+    }
     Row(
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = background.semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ConverterLayout.labelGap)
     ) {
@@ -269,8 +372,9 @@ private fun ResultCaption(result: ConversionUiResult) {
         }
         Text(
             caption,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.82f)
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = if (isError) colors.onErrorContainer else colors.onBackground
         )
     }
 }

@@ -5,6 +5,12 @@ import com.google.gson.annotations.SerializedName
 import kotlinx.parcelize.Parcelize
 import android.os.Parcelable
 
+/**
+ * Holds the provider’s rates by currency code. An omitted rate stays null.
+ *
+ * @author Stefan Bayne
+ * @since 2022-10-25
+ */
 @Parcelize
 data class Rates(
     @SerializedName("AUD")

@@ -23,6 +23,12 @@ import java.text.DecimalFormatSymbols
 import java.util.Locale
 import javax.inject.Inject
 
+/**
+ * Owns calculator inputs and rate requests. Editing the inputs cancels the active request.
+ *
+ * @author Stefan Bayne
+ * @since 2022-10-26
+ */
 @HiltViewModel
 class CurrencyViewModel @Inject constructor(
     private val repository: Repository,

@@ -1,8 +1,10 @@
 package com.example.currencyconverterapp.domain.util
 
-/*
-Generic wrapper class from google usually used to outline classes that define the state of
-a response.
+/**
+ * Carries request progress, returned data, or an error for the caller.
+ *
+ * @author Stefan Bayne
+ * @since 2022-10-25
  */
 sealed class Resource<T>(
     val data: T? = null,

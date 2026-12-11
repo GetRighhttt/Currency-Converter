@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 /**
- * Verifies the Frankfurter request contract and how provider failures reach the converter.
+ * Checks provider requests, failed lookups, and reuse of saved rates for the same pair.
  *
  * @author Stefan Bayne
  * @since 2026-12-06

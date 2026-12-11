@@ -5,10 +5,11 @@ struct RegionHomeScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var model = ConverterScreenModel()
     @State private var selectedRegion: CurrencyRegion?
+    @State private var showsRegion = false
     @State private var showsConverter = false
 
     private let regions = Array(CurrencyRegion.entries)
-    private let mapInset: CGFloat = 8
+    private let mapInset: CGFloat = 4
 
     private var controlInset: CGFloat { ConverterTheme.Spacing.screen - mapInset }
 
@@ -24,9 +25,10 @@ struct RegionHomeScreen: View {
                 VStack(spacing: -16) {
                     worldMap
                     regionDrawer
-                        .padding(.horizontal, 6)
+                        .padding(.horizontal, 10)
                 }
                 Button {
+                    selectedRegion = nil
                     showsConverter = true
                 } label: {
                     HStack(spacing: 14) {
@@ -58,14 +60,17 @@ struct RegionHomeScreen: View {
             .navigationDestination(isPresented: $showsConverter) {
                 ConverterScreen(model: model)
             }
-            .sheet(item: $selectedRegion) { region in
-                RegionalCurrencySheet(region: region) { currency in
-                    model.actions.selectToCurrency(code: currency)
-                    selectedRegion = nil
-                    showsConverter = true
+            .navigationDestination(isPresented: $showsRegion) {
+                if let selectedRegion {
+                    RegionalCurrencyScreen(region: selectedRegion, model: model)
                 }
             }
         }
+    }
+
+    private func openRegion(_ region: CurrencyRegion) {
+        selectedRegion = region
+        showsRegion = true
     }
 
     private var worldMap: some View {
@@ -79,34 +84,51 @@ struct RegionHomeScreen: View {
                 .padding(.top, 20)
                 .padding(.bottom, 6)
             GeometryReader { geometry in
+                let artWidth = geometry.size.width * 1.05
+                let artHeight = artWidth * 580 / 1200
                 ZStack {
                     Image("WorldMap")
                         .resizable()
                         .accessibilityHidden(true)
+                    UnselectedMapPins(
+                        centers: regions.filter { $0 != activeRegion }.map {
+                            CGPoint(x: artWidth * $0.mapX, y: artHeight * $0.mapY)
+                        },
+                        diameter: 13,
+                        haloDiameter: 22,
+                        isVisible: !showsRegion && !showsConverter
+                    )
                     ForEach(regions, id: \.name) { region in
                         let isActive = region == activeRegion
                         Button {
-                            selectedRegion = region
+                            openRegion(region)
                         } label: {
-                            Circle()
-                                .fill(ConverterTheme.Colors.accent)
-                                .overlay { Circle().strokeBorder(.white.opacity(0.55), lineWidth: 1) }
-                                .frame(width: 13, height: 13)
-                                .background {
+                            ZStack {
+                                if isActive {
                                     Circle()
-                                        .fill(isActive ? ConverterTheme.Colors.accent.opacity(0.34) : .black.opacity(0.22))
-                                        .frame(width: isActive ? 30 : 22, height: isActive ? 30 : 22)
+                                        .fill(ConverterTheme.Colors.accent)
+                                        .overlay { Circle().strokeBorder(.black.opacity(0.55), lineWidth: 1) }
+                                        .frame(width: 13, height: 13)
+                                        .background {
+                                            Circle()
+                                                .fill(ConverterTheme.Colors.accent.opacity(0.34))
+                                                .frame(width: 30, height: 30)
+                                        }
+                                        .mapSelectionPulse(isSelected: !showsRegion && !showsConverter)
+                                } else {
+                                    Color.clear
                                 }
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
+                            }
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(region.title)
                         .accessibilityAddTraits(isActive ? .isSelected : [])
                         .accessibilityIdentifier("mapRegion_\(region.name)")
                         .position(
-                            x: geometry.size.width * region.mapX,
-                            y: geometry.size.height * region.mapY
+                            x: artWidth * region.mapX,
+                            y: artHeight * region.mapY
                         )
                     }
                     if let activeRegion, !dynamicTypeSize.isAccessibilitySize {
@@ -118,19 +140,21 @@ struct RegionHomeScreen: View {
                             .padding(.vertical, 5)
                             .background(ConverterTheme.Colors.accent, in: Capsule())
                             .position(
-                                x: min(max(geometry.size.width * activeRegion.mapX, labelInset),
-                                       geometry.size.width - labelInset),
-                                y: max(13, geometry.size.height * activeRegion.mapY - 27)
+                                x: min(max(artWidth * activeRegion.mapX, labelInset), artWidth - labelInset),
+                                y: max(13, artHeight * activeRegion.mapY - 27)
                             )
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                     }
                 }
+                .frame(width: artWidth, height: artHeight)
+                .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
             }
-            .aspectRatio(1200.0 / 580.0, contentMode: .fit)
+            .aspectRatio(1200.0 / 680.0, contentMode: .fit)
+            .clipped()
         }
         .padding(.bottom, 20)
-        .background(Color(red: 34 / 255, green: 48 / 255, blue: 43 / 255))
+        .background(Color(red: 28 / 255, green: 48 / 255, blue: 53 / 255))
         .clipShape(RoundedRectangle(cornerRadius: ConverterTheme.Shape.card))
     }
 
@@ -163,7 +187,7 @@ struct RegionHomeScreen: View {
         let countFormat = count == 1 ? String(localized: "region_currency_singular")
             : String(localized: "region_currency_plural")
         return Button {
-            selectedRegion = region
+            openRegion(region)
         } label: {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -194,58 +218,10 @@ struct RegionHomeScreen: View {
     }
 }
 
-private struct RegionalCurrencySheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let region: CurrencyRegion
-    let onSelect: (String) -> Void
-
-    var body: some View {
-        NavigationStack {
-            List(region.currencies, id: \.currency.code) { choice in
-                Button {
-                    onSelect(choice.currency.code)
-                } label: {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(choice.destination)
-                                .font(ConverterTheme.Typography.currency)
-                                .foregroundStyle(ConverterTheme.Colors.ink)
-                            Text(choice.currency.name)
-                                .font(ConverterTheme.Typography.compactLabel)
-                                .foregroundStyle(ConverterTheme.Colors.muted)
-                        }
-                        Spacer(minLength: 6)
-                        Text(choice.currency.code)
-                            .font(ConverterTheme.Typography.currency.monospaced())
-                            .foregroundStyle(ConverterTheme.Colors.onSelection)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 5)
-                            .background(ConverterTheme.Colors.selection, in: RoundedRectangle(cornerRadius: 7))
-                    }
-                    .padding(.vertical, 6)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .listRowBackground(ConverterTheme.Colors.surface)
-                .accessibilityIdentifier("regionCurrency_\(choice.currency.code)")
-            }
-            .scrollContentBackground(.hidden)
-            .background(ConverterTheme.Colors.canvas.ignoresSafeArea())
-            .navigationTitle(region.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("close") { dismiss() }
-                }
-            }
-        }
-    }
-}
-
 extension CurrencyRegion: @retroactive Identifiable {
     public var id: String { name }
 
-    fileprivate var title: LocalizedStringKey {
+    var title: LocalizedStringKey {
         switch self {
         case .northAmerica: "region_north_america"
         case .southAmerica: "region_south_america"

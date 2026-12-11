@@ -26,7 +26,10 @@ struct ConverterScreen: View {
                 .foregroundStyle(ConverterTheme.Colors.ink)
                 .accessibilityAddTraits(.isHeader)
                 .multilineTextAlignment(.center)
-            ticket
+            VStack(alignment: .leading, spacing: ConverterTheme.Spacing.resultCaption) {
+                ticket
+                resultFooter
+            }
             QuickAmounts(values: model.actions.quickAmounts, amount: model.state.amount) { amount in
                 amountFocused = false
                 model.actions.setAmount(amount: amount)
@@ -122,11 +125,25 @@ struct ConverterScreen: View {
                     .font(usesTabletLayout ? ConverterTheme.Typography.tabletNumber : ConverterTheme.Typography.result)
                     .accessibilityHidden(true)
             }
-
-            resultCaption
-                .font(ConverterTheme.Typography.compactLabel)
-                .foregroundStyle(ConverterTheme.Colors.onResult.opacity(0.82))
         }
+    }
+
+    private var resultFooter: some View {
+        VStack(alignment: .leading, spacing: ConverterTheme.Spacing.resultActions) {
+            resultCaption
+                .font(ConverterTheme.Typography.label)
+                .foregroundStyle(ConverterTheme.Colors.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("converterResultCaption")
+            if let success = model.state.result as? ConversionUiResultSuccess {
+                ConverterResultActions(
+                    copyText: resultAnnouncementText(success),
+                    shareText: shareText(for: success)
+                )
+            }
+        }
+        .padding(.horizontal, ConverterTheme.Spacing.ticket)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -140,6 +157,10 @@ struct ConverterScreen: View {
             }
         case let failure as ConversionUiResultFailure:
             Text(conversionErrorText(failure.reason))
+                .foregroundStyle(ConverterTheme.Colors.error)
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ConverterTheme.Colors.errorBackground, in: RoundedRectangle(cornerRadius: 12))
         case is ConversionUiResultLoading:
             HStack(spacing: ConverterTheme.Spacing.compact) {
                 CoinLoadingIndicator()
@@ -161,6 +182,15 @@ struct ConverterScreen: View {
 
     private func resultAnnouncementText(_ success: ConversionUiResultSuccess) -> String {
         "\(resultAmount(success)) \(success.toCode)"
+    }
+
+    private func shareText(for success: ConversionUiResultSuccess) -> String {
+        let amount = model.state.amount.trimmingCharacters(in: .whitespacesAndNewlines)
+        let source = "\(amount) \(success.fromCode)"
+        let format = String(localized: "share_conversion")
+        let conversion = String(format: format, locale: locale, source, resultAnnouncementText(success))
+        guard let date = success.rateDate else { return conversion }
+        return "\(conversion)\n\(rateCaption(date: date, isSavedRate: success.isSavedRate))"
     }
 
     private func resultAnnouncement(for state: ConverterUiState) -> String? {
@@ -191,5 +221,61 @@ struct ConverterScreen: View {
         case .rateLimited: String(localized: "rate_limited")
         default: String(localized: "rate_error")
         }
+    }
+}
+
+private struct ConverterResultActions: View {
+    let copyText: String
+    let shareText: String
+    @State private var copyConfirmation: UUID?
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: ConverterTheme.Spacing.row) {
+                copyButton
+                shareButton
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                copyButton
+                shareButton
+            }
+        }
+        .font(ConverterTheme.Typography.action)
+        .buttonStyle(.plain)
+        .task(id: copyConfirmation) {
+            guard copyConfirmation != nil else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled {
+                copyConfirmation = nil
+            }
+        }
+    }
+
+    private var copyButton: some View {
+        Button {
+            UIPasteboard.general.string = copyText
+            copyConfirmation = UUID()
+            UIAccessibility.post(notification: .announcement, argument: String(localized: "result_copied"))
+        } label: {
+            actionLabel(copyConfirmation == nil ? "copy_result" : "result_copied",
+                        symbol: copyConfirmation == nil ? "doc.on.doc" : "checkmark")
+        }
+        .accessibilityIdentifier("converterCopyResult")
+    }
+
+    private var shareButton: some View {
+        ShareLink(item: shareText) {
+            actionLabel("share_result", symbol: "square.and.arrow.up")
+        }
+        .accessibilityIdentifier("converterShareResult")
+    }
+
+    private func actionLabel(_ title: LocalizedStringKey, symbol: String) -> some View {
+        Label(title, systemImage: symbol)
+            .padding(.horizontal, 13)
+            .frame(minHeight: ConverterTheme.Size.touchTarget)
+            .foregroundStyle(ConverterTheme.Colors.onSelection)
+            .background(ConverterTheme.Colors.selection, in: RoundedRectangle(cornerRadius: 14))
+            .contentShape(Rectangle())
     }
 }

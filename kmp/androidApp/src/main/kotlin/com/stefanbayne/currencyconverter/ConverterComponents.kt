@@ -196,6 +196,7 @@ internal fun ConverterAmountField(
 internal fun QuickAmounts(values: List<String>, amount: String, onSelect: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(
+        modifier = Modifier.padding(top = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(ConverterLayout.labelGap)
     ) {

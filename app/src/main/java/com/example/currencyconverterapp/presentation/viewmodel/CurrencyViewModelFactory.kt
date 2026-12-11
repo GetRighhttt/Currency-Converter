@@ -7,6 +7,12 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.example.currencyconverterapp.domain.repository.Repository
 import com.example.currencyconverterapp.domain.util.DispatcherProvider
 
+/**
+ * Creates the calculator ViewModel with its repository, dispatchers, and saved state.
+ *
+ * @author Stefan Bayne
+ * @since 2022-10-26
+ */
 class CurrencyViewModelFactory(
     private val repository: Repository,
     private val dispatchers: DispatcherProvider

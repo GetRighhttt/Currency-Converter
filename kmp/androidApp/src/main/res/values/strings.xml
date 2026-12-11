@@ -5,6 +5,10 @@
     <string name="to_currency">To</string>
     <string name="swap_currencies">Swap currencies</string>
     <string name="convert">Convert</string>
+    <string name="copy_result">Copy</string>
+    <string name="result_copied">Copied</string>
+    <string name="share_result">Share</string>
+    <string name="share_conversion">%1$s = %2$s</string>
     <string name="result_empty_mark">—</string>
     <string name="result_placeholder">Enter an amount to convert.</string>
     <string name="rates_loading">Checking the exchange rate…</string>

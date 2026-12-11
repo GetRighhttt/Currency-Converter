@@ -2,6 +2,12 @@ package com.example.currencyconverterapp.presentation.model
 
 import androidx.annotation.StringRes
 
+/**
+ * Holds the amount, currency pair, and conversion state rendered by the calculator.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-06
+ */
 data class CurrencyUiState(
     val amount: String,
     val fromCurrencyCode: String,

@@ -10,6 +10,12 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
 
+/**
+ * Fetches rates on the I/O dispatcher. Request cancellation passes back to the caller.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-23
+ */
 class RepositoryImpl @Inject constructor(
     private val apiService: ApiService
 ) : Repository {

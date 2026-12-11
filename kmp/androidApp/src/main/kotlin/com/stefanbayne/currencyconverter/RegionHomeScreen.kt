@@ -2,8 +2,10 @@ package com.stefanbayne.currencyconverter
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,25 +13,19 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -51,7 +49,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,23 +56,49 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stefanbayne.currencyconverter.presentation.ConverterViewModel
 import com.stefanbayne.currencyconverter.presentation.CurrencyRegion
 
-/** Displays the world map and opens the calculator with the chosen destination currency. */
+/**
+ * Shows the world map and region list. A region picked in either place opens its currency map.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-10
+ */
 @Composable
 internal fun RegionHomeScreen(viewModel: ConverterViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedRegion by rememberSaveable { mutableStateOf<CurrencyRegion?>(null) }
+    var showsRegion by rememberSaveable { mutableStateOf(false) }
     var showsConverter by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = showsConverter) { showsConverter = false }
     if (showsConverter) {
-        ConverterScreen(viewModel, onBack = { showsConverter = false })
+        val backLabel = selectedRegion?.title ?: R.string.home
+        ConverterScreen(viewModel, onBack = { showsConverter = false }, backLabel = backLabel)
+        return
+    }
+
+    val region = selectedRegion
+    if (showsRegion && region != null) {
+        BackHandler { showsRegion = false }
+        RegionalCurrencyScreen(
+            region = region,
+            targetCode = state.toCode,
+            onBack = { showsRegion = false },
+            onSelect = { code ->
+                viewModel.selectToCurrency(code)
+                showsConverter = true
+            },
+        )
         return
     }
 
     val activeRegion = selectedRegion ?: CurrencyRegion.entries.firstOrNull { region ->
         region.currencies.any { it.currency.code == state.toCode }
     }
-    val mapInset = 8.dp
+    val openRegion: (CurrencyRegion) -> Unit = { region ->
+        selectedRegion = region
+        showsRegion = true
+    }
+    val mapInset = 4.dp
     val controlInset = ConverterLayout.pageInset - mapInset
     ConverterPage(horizontalInset = mapInset) {
         Text(
@@ -85,11 +108,14 @@ internal fun RegionHomeScreen(viewModel: ConverterViewModel) {
             color = MaterialTheme.colorScheme.onBackground,
         )
         Column(verticalArrangement = Arrangement.spacedBy((-16).dp)) {
-            WorldMap(activeRegion = activeRegion, onSelect = { selectedRegion = it })
-            RegionDrawer(activeRegion = activeRegion, onSelect = { selectedRegion = it })
+            WorldMap(activeRegion = activeRegion, onSelect = openRegion)
+            RegionDrawer(activeRegion = activeRegion, onSelect = openRegion)
         }
         Surface(
-            onClick = { showsConverter = true },
+            onClick = {
+                selectedRegion = null
+                showsConverter = true
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = controlInset),
             color = ConverterColors.accent,
             contentColor = ConverterColors.onAccent,
@@ -123,25 +149,13 @@ internal fun RegionHomeScreen(viewModel: ConverterViewModel) {
             }
         }
     }
-
-    selectedRegion?.let { region ->
-        RegionalCurrencySheet(
-            region = region,
-            onDismiss = { selectedRegion = null },
-            onSelect = { code ->
-                viewModel.selectToCurrency(code)
-                selectedRegion = null
-                showsConverter = true
-            },
-        )
-    }
 }
 
 @Composable
 private fun WorldMap(activeRegion: CurrencyRegion?, onSelect: (CurrencyRegion) -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(ConverterLayout.cardCorner))
-            .background(Color(0xFF22302B)).padding(bottom = 20.dp),
+            .background(Color(0xFF1C3035)).padding(bottom = 20.dp),
     ) {
         Text(
             stringResource(R.string.choose_region),
@@ -152,21 +166,38 @@ private fun WorldMap(activeRegion: CurrencyRegion?, onSelect: (CurrencyRegion) -
             color = Color(0xFFFFF5E7),
             textAlign = TextAlign.Center,
         )
-        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1200f / 580f)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1200f / 680f).clipToBounds()) {
+            val artWidth = maxWidth * 1.05f
+            val artHeight = artWidth * (580f / 1200f)
+            val artLeft = (maxWidth - artWidth) / 2
+            val artTop = (maxHeight - artHeight) / 2
+            val pulse = rememberMapPulse()
             Image(
                 painterResource(R.drawable.world_map),
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.align(Alignment.Center).requiredSize(artWidth, artHeight),
                 contentScale = ContentScale.FillBounds,
             )
+            Canvas(Modifier.matchParentSize()) {
+                val progress = pulse?.value
+                CurrencyRegion.entries.forEachIndexed { index, region ->
+                    if (region != activeRegion) {
+                        val point = Offset(
+                            x = (artLeft + artWidth * region.mapX.toFloat()).toPx(),
+                            y = (artTop + artHeight * region.mapY.toFloat()).toPx()
+                        )
+                        drawUnselectedMapPin(progress, index, point, diameter = 13.dp, haloDiameter = 22.dp)
+                    }
+                }
+            }
             CurrencyRegion.entries.forEach { region ->
                 val name = stringResource(region.title)
                 val isActive = region == activeRegion
                 Box(
                     Modifier
                         .offset(
-                            x = maxWidth * region.mapX.toFloat() - 24.dp,
-                            y = maxHeight * region.mapY.toFloat() - 24.dp,
+                            x = artLeft + artWidth * region.mapX.toFloat() - 24.dp,
+                            y = artTop + artHeight * region.mapY.toFloat() - 24.dp,
                         )
                         .size(48.dp)
                         .semantics {
@@ -176,14 +207,19 @@ private fun WorldMap(activeRegion: CurrencyRegion?, onSelect: (CurrencyRegion) -
                         .clickable(role = Role.Button, onClick = { onSelect(region) }),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        Modifier.size(if (isActive) 30.dp else 22.dp).background(
-                            if (isActive) ConverterColors.accent.copy(alpha = 0.34f) else Color.Black.copy(alpha = 0.22f),
-                            CircleShape,
-                        ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(Modifier.size(13.dp).background(ConverterColors.accent, CircleShape))
+                    if (isActive) {
+                        Box(
+                            Modifier.size(30.dp)
+                                .background(ConverterColors.accent.copy(alpha = 0.34f), CircleShape)
+                                .mapSelectionPulse(pulse),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                Modifier.size(13.dp)
+                                    .background(ConverterColors.accent, CircleShape)
+                                    .border(1.dp, Color.Black.copy(alpha = 0.55f), CircleShape)
+                            )
+                        }
                     }
                 }
             }
@@ -191,9 +227,9 @@ private fun WorldMap(activeRegion: CurrencyRegion?, onSelect: (CurrencyRegion) -
                 val labelWidth = minOf(140.dp, maxWidth)
                 Box(
                     modifier = Modifier.offset(
-                        x = (maxWidth * activeRegion.mapX.toFloat() - labelWidth / 2)
+                        x = (artLeft + artWidth * activeRegion.mapX.toFloat() - labelWidth / 2)
                             .coerceIn(0.dp, maxWidth - labelWidth),
-                        y = (maxHeight * activeRegion.mapY.toFloat() - 39.dp).coerceAtLeast(0.dp),
+                        y = (artTop + artHeight * activeRegion.mapY.toFloat() - 39.dp).coerceAtLeast(0.dp),
                     ).width(labelWidth).clearAndSetSemantics {},
                     contentAlignment = Alignment.Center,
                 ) {
@@ -216,7 +252,7 @@ private fun RegionDrawer(activeRegion: CurrencyRegion?, onSelect: (CurrencyRegio
     val columns = if (LocalDensity.current.fontScale >= 1.35f) 1 else 2
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
         shape = RoundedCornerShape(ConverterLayout.cardCorner),
         color = colors.surface,
         border = BorderStroke(1.dp, colors.outline.copy(alpha = 0.24f)),
@@ -277,69 +313,6 @@ private fun RegionButton(region: CurrencyRegion, isActive: Boolean, modifier: Mo
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun RegionalCurrencySheet(
-    region: CurrencyRegion,
-    onDismiss: () -> Unit,
-    onSelect: (String) -> Unit,
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = ConverterLayout.pageInset),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                stringResource(region.title),
-                modifier = Modifier.weight(1f).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
-            )
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
-        }
-        LazyColumn(
-            Modifier.fillMaxWidth().padding(horizontal = ConverterLayout.pageInset),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            items(region.currencies, key = { it.currency.code }) { choice ->
-                Surface(
-                    onClick = { onSelect(choice.currency.code) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Row(
-                        Modifier.heightIn(min = 52.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(choice.destination, fontWeight = FontWeight.SemiBold)
-                            Text(
-                                choice.currency.name,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Text(
-                            choice.currency.code,
-                            modifier = Modifier.background(
-                                MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(7.dp),
-                            ).padding(horizontal = 9.dp, vertical = 5.dp),
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontFamily = FontFamily.Monospace,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun ForwardChevron() {
     Icon(
@@ -349,7 +322,7 @@ private fun ForwardChevron() {
     )
 }
 
-private val CurrencyRegion.title: Int
+internal val CurrencyRegion.title: Int
     get() = when (this) {
         CurrencyRegion.NORTH_AMERICA -> R.string.region_north_america
         CurrencyRegion.SOUTH_AMERICA -> R.string.region_south_america

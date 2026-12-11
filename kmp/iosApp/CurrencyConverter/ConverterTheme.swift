@@ -17,7 +17,8 @@ enum ConverterTheme {
         static let resultSelection = rgb(0x48382A)
         static let accent = rgb(0xF4C76B)
         static let onAccent = rgb(0x2B2012)
-        static let error = adaptive(0xA2232B, dark: 0xFFAAA8)
+        static let error = adaptive(0x813D63, dark: 0xFFC2E0)
+        static let errorBackground = adaptive(0xF0DCE6, dark: 0x402637)
 
         private static func adaptive(_ light: UInt32, dark: UInt32) -> Color {
             Color(uiColor: UIColor { traits in
@@ -61,6 +62,8 @@ enum ConverterTheme {
         static let fieldInset: CGFloat = 12
         static let compact: CGFloat = 8
         static let label: CGFloat = 3
+        static let resultCaption: CGFloat = 12
+        static let resultActions: CGFloat = 16
     }
 
     enum Shape {

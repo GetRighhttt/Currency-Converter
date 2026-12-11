@@ -9,6 +9,12 @@ import androidx.navigation.fragment.findNavController
 import com.example.currencyconverterapp.R
 import com.example.currencyconverterapp.databinding.FragmentTitleBinding
 
+/**
+ * Displays the welcome screen and opens the calculator when the user taps Start.
+ *
+ * @author Stefan Bayne
+ * @since 2022-10-25
+ */
 class TitleFragment : Fragment() {
 
     private var _binding: FragmentTitleBinding? = null

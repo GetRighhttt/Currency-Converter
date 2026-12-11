@@ -219,6 +219,7 @@ struct QuickAmounts: View {
                 }
             }
         }
+        .padding(.top, 6)
     }
 
     private func row(_ amounts: [String]) -> some View {

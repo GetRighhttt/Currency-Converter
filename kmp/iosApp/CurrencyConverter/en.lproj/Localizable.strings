@@ -13,6 +13,10 @@
 "same_currency" = "Same currency · Offline conversion";
 "loading" = "Checking the exchange rate…";
 "convert" = "Convert";
+"copy_result" = "Copy";
+"result_copied" = "Copied";
+"share_result" = "Share";
+"share_conversion" = "%1$@ = %2$@";
 "amount_missing" = "Enter an amount.";
 "amount_invalid" = "Enter a valid nonnegative amount.";
 "connection_error" = "We couldn’t reach the rates. Check your connection and try again.";
@@ -27,7 +31,7 @@
 "quick_amounts" = "Quick amounts";
 "privacy_support" = "Privacy & Support";
 "privacy_rates_title" = "Exchange rates";
-"privacy_rates_body" = "The amount you enter stays on your device. To look up a rate, the app sends your selected currency codes to Frankfurter over HTTPS. Frankfurter says it does not log personal data, IP addresses, or request URLs.";
+"privacy_rates_body" = "Conversions are calculated on your device. You can share conversion details through the system share sheet. To look up a rate, the app sends your selected currency codes to Frankfurter over HTTPS. Frankfurter says it does not log personal data, IP addresses, or request URLs.";
 "privacy_device_title" = "On your device";
 "privacy_device_body" = "The app saves your last currency pair, downloaded rates, and whether you finished the intro on your device. It has no accounts, advertising, analytics, or tracking. Deleting the app removes its saved data.";
 "support_title" = "Contact";

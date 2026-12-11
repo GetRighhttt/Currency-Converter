@@ -5,15 +5,31 @@ import android.view.View
 import android.view.animation.AnimationUtils
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.motion.widget.MotionLayout
 import androidx.constraintlayout.motion.widget.TransitionAdapter
 import androidx.core.view.doOnPreDraw
+import kotlin.math.PI
+import kotlin.math.cos
 
 /**
- * Defines the converter's turns, pulses and coin loops. The views decide when each
- * animation starts and stop the loading animation when its host is released.
+ * Defines motion for the intro, conversion requests, and map pins.
+ * A map shares one animation progress value across its pins.
  *
  * @author Stefan Bayne
  * @since 2026-12-06
@@ -58,4 +74,55 @@ internal fun View.startLoadingCoins() {
 internal fun View.stopLoadingCoins() {
     findViewById<View>(R.id.loading_coin_left).clearAnimation()
     findViewById<View>(R.id.loading_coin_right).clearAnimation()
+}
+
+@Composable
+internal fun rememberMapPulse(): State<Float>? {
+    if (!ValueAnimator.areAnimatorsEnabled()) return null
+    val transition = rememberInfiniteTransition(label = "Map pins")
+    return transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 1800, easing = LinearEasing)),
+        label = "Pin ring progress"
+    )
+}
+
+internal fun DrawScope.drawUnselectedMapPin(
+    progress: Float?,
+    index: Int,
+    center: Offset,
+    diameter: Dp,
+    haloDiameter: Dp? = null,
+    peakGrowth: Double = 0.12,
+) {
+    if (haloDiameter != null) {
+        drawCircle(Color.Black.copy(alpha = 0.32f), haloDiameter.toPx() / 2, center)
+    }
+    val scale = if (progress == null) 1f else {
+        val phase = progress + index * 0.19
+        (1 + peakGrowth * (1 - cos(2 * PI * phase)) / 2).toFloat()
+    }
+    val radius = diameter.toPx() * scale / 2
+    drawCircle(ConverterColors.accent, radius, center)
+    drawCircle(
+        color = Color.Black.copy(alpha = 0.55f),
+        radius = radius - 0.5.dp.toPx(),
+        center = center,
+        style = Stroke(width = 1.dp.toPx())
+    )
+}
+
+internal fun Modifier.mapSelectionPulse(progress: State<Float>?): Modifier = drawBehind {
+    drawMapSelectionPulse(progress, center)
+}
+
+internal fun DrawScope.drawMapSelectionPulse(progress: State<Float>?, center: Offset) {
+    val phase = progress?.value ?: 0f
+    drawCircle(
+        color = ConverterColors.accent.copy(alpha = 0.65f * (1f - phase)),
+        radius = 11.dp.toPx() + 10.dp.toPx() * phase,
+        center = center,
+        style = Stroke(width = 2.dp.toPx())
+    )
 }

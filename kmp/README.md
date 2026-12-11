@@ -1,12 +1,14 @@
 # Currency Converter MVP
 
-On first launch, the coin turns clockwise while two bubbles orbit counterclockwise. Tap the coin to make its halo pulse. Start converting becomes available after 1.5 seconds and opens the region map. The drawer under the map shows how many currencies each region has. The map and drawer highlight the current destination region. Select a region from either place, then choose a currency to set the calculator’s destination. Continue with opens the calculator with the selected pair. The initial pair is CAD and USD. Enter an amount or pick 5, 10, 20, 50, or 100, choose or swap currencies, and tap Convert. Search currencies by code or name. A same-currency conversion works offline. Changing inputs clears the result and cancels any request in progress. The round Swap control turns once when a rate request starts. Two small coins bob and spin until the request completes, and loading stays visible for at least one second. If the service limits requests, the app asks the traveler to wait a moment before trying again.
+On first launch, tap the coin to make its halo pulse. Start converting opens the world map. The map and region list show the selected region together. Open a region to see its map and currency list, then tap a pin to preview its currency. Continue with opens the calculator with the last selected pair.
+
+Enter an amount or choose a preset, select two currencies, and tap Convert. Search the picker by name or code. After a conversion, Copy puts the converted amount and currency code on the clipboard. Share opens the system share sheet with both amounts and the rate date when available. Changing an input clears the result and cancels any rate request in progress.
 
 The Android app uses Jetpack Compose and the iOS app uses SwiftUI. Both render state from the shared Kotlin ViewModel. Shared domain code validates the amount and applies the rate. The data layer decodes Frankfurter responses and maps them to domain quotes. The app remembers the last selected pair when it reopens, with an empty amount field.
 
 ## Theme and components
 
-Both apps center the intro and calculator in the available space. They scroll when the keyboard or larger text reduces that space. The calculator uses one conversion card. In a regular-width iPad window, the form is wider and the heading and amounts use larger type. The amount uses an underline and sits beside the source currency in the upper section. The result, target currency, and rate date sit in the charcoal section. The swap control sits between the currency selectors, and the amber Convert button sits below the card. The picker opens as a searchable sheet.
+Both apps center the intro and calculator in the available space. They scroll when the keyboard or larger text reduces that space. The amount and source currency sit in the upper part of the card, and the converted amount and target currency sit in the charcoal section. The rate date or status appears below the card, followed by Copy and Share when a result is available. In a regular-width iPad window, the form is wider and the heading and amounts use larger type.
 
 Update the corresponding theme on both platforms when changing the palette, typography, spacing, or shapes. Keep calculator components in the platform component files. Compare both apps on physical devices before choosing type sizes. Compose uses sp and SwiftUI uses Dynamic Type so text follows the user's font setting.
 
@@ -15,7 +17,11 @@ Update the corresponding theme on both platforms when changing the palette, typo
 
 Android motion helpers are in [ConverterAnimationExtensions.kt](androidApp/src/main/kotlin/com/stefanbayne/currencyconverter/ConverterAnimationExtensions.kt). The intro uses the [MotionLayout scene](androidApp/src/main/res/xml/intro_coin_motion.xml) and the loading coins use XML animations. SwiftUI curves and coin poses are in [Animation+AppMotion.swift](iosApp/CurrencyConverter/Animation+AppMotion.swift). The views decide when to start and stop each animation. Both launch icons use the gold coin from the intro.
 
-The home map is bundled with both apps. The land outlines come from [Natural Earth’s public-domain 1:110m land data](https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_land.geojson).
+Both apps bundle the world map and six regional maps. Each regional marker represents a currency’s destination or a representative location for a shared currency. The marker positions use [Natural Earth’s map units](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-details/). The maps use [Natural Earth I shaded relief](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-1/) at 1:50m, with the terrain cropped to match the marker coordinates.
+
+The selected pin has an expanding ring. Other yellow dots grow and settle on a staggered cycle, with a slightly larger pulse on regional maps. Pin motion follows the device’s motion settings.
+
+The [Atlas artwork](map-art/atlas) preserves the iPhone comparison build’s world and regional maps for a future offline map option.
 
 ## Exchange rates
 
@@ -23,7 +29,7 @@ The home map is bundled with both apps. The land outlines come from [Natural Ear
 
 After a rate lookup succeeds, the app saves the rate and its date on the device for that currency pair. If a later request fails because of a connection problem, the app uses the saved rate and shows its date under the result. Convert once online in the direction you plan to use offline.
 
-The picker lists current currencies from the previous calculator. The euro replaces the retired Croatian kuna and Bulgarian lev.
+The picker and region map share a bundled list of 158 currencies, including 43 in Africa. You can browse and search the catalog offline. New exchange rates use Frankfurter’s free public API.
 
 ## Build and test
 

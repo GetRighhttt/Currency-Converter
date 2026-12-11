@@ -10,6 +10,12 @@ import com.example.currencyconverterapp.presentation.viewmodel.CurrencyViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+/**
+ * Hosts the navigation layout and provides the calculator ViewModel to its fragments.
+ *
+ * @author Stefan Bayne
+ * @since 2022-10-25
+ */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 

@@ -5,9 +5,10 @@ import org.junit.Test
 import org.junit.Assert.*
 
 /**
- * Example local unit test, which will execute on the development machine (host).
+ * Checks addition as a smoke test for the local test runner.
  *
- * See [testing documentation](http://d.android.com/tools/testing).
+ * @author Stefan Bayne
+ * @since 2022-10-25
  */
 class ExampleUnitTest {
     @Test

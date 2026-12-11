@@ -25,6 +25,12 @@ import com.example.currencyconverterapp.presentation.viewmodel.CurrencyPickerVie
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
+/**
+ * Displays matching currencies and returns the chosen code to the screen that opened it.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-06
+ */
 class CurrencyPickerDialog : DialogFragment() {
 
     private val viewModel: CurrencyPickerViewModel by viewModels()

@@ -25,6 +25,12 @@ import com.example.currencyconverterapp.presentation.viewmodel.CurrencyViewModel
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 
+/**
+ * Binds the calculator fields and currency picker to the ViewModel for the view’s lifetime.
+ *
+ * @author Stefan Bayne
+ * @since 2022-10-25
+ */
 class CurrencyFragment : Fragment() {
 
     private var _binding: FragmentCurrencyBinding? = null

@@ -20,8 +20,11 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
-/*
-Dependency Injection module
+/**
+ * Provides the HTTP client, rate repository, and ViewModel factory for the Android app.
+ *
+ * @author Stefan Bayne
+ * @since 2022-10-26
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -39,12 +42,6 @@ object AppModule {
             redactHeader("apikey")
         }
 
-        /**
-         * Now we create an OKHTTPClient Instance.
-         *
-         * And we will show how to manually do connection timeouts just in case
-         * somebody has slow internet.
-         */
         val client = OkHttpClient.Builder().apply {
             addInterceptor { chain ->
                 val request = chain.request().newBuilder()

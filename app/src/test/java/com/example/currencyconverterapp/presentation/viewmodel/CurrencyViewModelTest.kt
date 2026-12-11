@@ -25,6 +25,12 @@ import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
+/**
+ * Checks localized amount entry and confirms that a late rate response cannot replace a newer result.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-06
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CurrencyViewModelTest {
     private val dispatcher = StandardTestDispatcher()

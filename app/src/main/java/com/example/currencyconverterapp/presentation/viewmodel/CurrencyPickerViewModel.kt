@@ -11,6 +11,12 @@ import java.text.Normalizer
 import java.util.Currency
 import java.util.Locale
 
+/**
+ * Keeps the picker query in saved state and filters currencies using localized names and codes.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-06
+ */
 internal class CurrencyPickerViewModel(private val savedState: SavedStateHandle) : ViewModel() {
 
     private var currencies = emptyList<CurrencyPickerItem>()
