@@ -1,6 +1,6 @@
 # Currency Converter
 
-![Gold and silver coins flow through a green glass lens](docs/readme-header.jpg)
+![Gold dollar and silver euro coins over a relief map with an arc linking North America and Europe](docs/currency-converter-header.jpg)
 
 The [Kotlin Multiplatform app](kmp/README.md) runs on Android, iPhone, and iPad. Browse 158 currencies on the map or search by name or code. Enter an amount or choose a preset, convert it using a Frankfurter reference rate, and copy or share the result.
 
