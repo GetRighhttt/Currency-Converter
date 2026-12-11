@@ -10,6 +10,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
@@ -46,14 +47,15 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             var introSeen by remember { mutableStateOf(preferences.getBoolean(INTRO_SEEN, false)) }
+            var showsSplash by rememberSaveable { mutableStateOf(introSeen) }
             ConverterTheme {
-                if (introSeen) {
-                    RegionHomeScreen(owner.converter)
-                } else {
-                    ConverterIntro {
+                when {
+                    !introSeen -> ConverterIntro {
                         preferences.edit { putBoolean(INTRO_SEEN, true) }
                         introSeen = true
                     }
+                    showsSplash -> ConverterSplash { showsSplash = false }
+                    else -> RegionHomeScreen(owner.converter)
                 }
             }
         }

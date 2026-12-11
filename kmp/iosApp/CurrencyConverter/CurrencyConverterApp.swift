@@ -4,14 +4,20 @@ import SwiftUI
 @main
 struct CurrencyConverterApp: App {
     @AppStorage("intro_seen") private var introSeen = false
+    @State private var splashFinished = false
 
     var body: some Scene {
         WindowGroup {
             Group {
-                if introSeen {
+                if !introSeen {
+                    ConverterIntro {
+                        splashFinished = true
+                        introSeen = true
+                    }
+                } else if splashFinished {
                     RegionHomeScreen()
                 } else {
-                    ConverterIntro { introSeen = true }
+                    ConverterSplash { splashFinished = true }
                 }
             }
             .tint(ConverterTheme.Colors.primary)

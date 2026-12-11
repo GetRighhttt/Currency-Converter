@@ -27,6 +27,8 @@ import androidx.core.view.doOnPreDraw
 import kotlin.math.PI
 import kotlin.math.cos
 
+internal const val coinSplashDurationMillis = 500L
+
 /**
  * Defines motion for the intro, conversion requests, and map pins.
  * A map shares one animation progress value across its pins.

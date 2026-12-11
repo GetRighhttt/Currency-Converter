@@ -40,6 +40,7 @@
         <item quantity="other">%d currencies</item>
     </plurals>
     <string name="continue_conversion">Continue with</string>
+    <string name="explore_region">Explore</string>
     <string name="currency_pair">%1$s → %2$s</string>
     <string name="region_north_america">North America</string>
     <string name="region_south_america">South America</string>

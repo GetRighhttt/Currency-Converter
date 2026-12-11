@@ -78,7 +78,18 @@ internal fun ConverterIntro(onStart: () -> Unit) {
 }
 
 @Composable
-private fun CoinStage() {
+internal fun ConverterSplash(onFinish: () -> Unit) {
+    ConverterPage {
+        CoinStage(isInteractive = false)
+    }
+    LaunchedEffect(Unit) {
+        delay(coinSplashDurationMillis)
+        onFinish()
+    }
+}
+
+@Composable
+private fun CoinStage(isInteractive: Boolean = true) {
     val accent = ConverterColors.accent
     val scope = rememberCoroutineScope()
     val halo = remember { Animatable(1f) }
@@ -105,7 +116,7 @@ private fun CoinStage() {
                 }
             }
         )
-        if (motionEnabled) {
+        if (isInteractive && motionEnabled) {
             Box(
                 Modifier.align(Alignment.Center).size(ConverterLayout.coinTapArea)
                     .clickable(role = Role.Button) {

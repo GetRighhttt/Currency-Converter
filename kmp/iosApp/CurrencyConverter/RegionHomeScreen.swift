@@ -28,19 +28,28 @@ struct RegionHomeScreen: View {
                         .padding(.horizontal, 10)
                 }
                 Button {
-                    selectedRegion = nil
-                    showsConverter = true
+                    if selectedRegion != nil {
+                        showsRegion = true
+                    } else {
+                        showsConverter = true
+                    }
                 } label: {
                     HStack(spacing: 14) {
-                        Image(systemName: "arrow.left.arrow.right")
+                        Image(systemName: selectedRegion == nil ? "arrow.left.arrow.right" : "map")
                             .frame(width: 36, height: 36)
                             .background(ConverterTheme.Colors.onAccent.opacity(0.10), in: Circle())
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("continue_conversion")
+                            Text(selectedRegion == nil ? "continue_conversion" : "explore_region")
                                 .font(ConverterTheme.Typography.compactLabel)
-                            Text(verbatim: "\(model.state.fromCode) → \(model.state.toCode)")
-                                .font(ConverterTheme.Typography.currency)
+                            Group {
+                                if let selectedRegion {
+                                    Text(selectedRegion.title)
+                                } else {
+                                    Text(verbatim: "\(model.state.fromCode) → \(model.state.toCode)")
+                                }
+                            }
+                            .font(ConverterTheme.Typography.currency)
                         }
                         Spacer(minLength: 4)
                         Image(systemName: "chevron.forward")
@@ -66,11 +75,6 @@ struct RegionHomeScreen: View {
                 }
             }
         }
-    }
-
-    private func openRegion(_ region: CurrencyRegion) {
-        selectedRegion = region
-        showsRegion = true
     }
 
     private var worldMap: some View {
@@ -101,7 +105,7 @@ struct RegionHomeScreen: View {
                     ForEach(regions, id: \.name) { region in
                         let isActive = region == activeRegion
                         Button {
-                            openRegion(region)
+                            selectedRegion = region
                         } label: {
                             ZStack {
                                 if isActive {
@@ -187,7 +191,7 @@ struct RegionHomeScreen: View {
         let countFormat = count == 1 ? String(localized: "region_currency_singular")
             : String(localized: "region_currency_plural")
         return Button {
-            openRegion(region)
+            selectedRegion = region
         } label: {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -200,10 +204,6 @@ struct RegionHomeScreen: View {
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.forward")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(ConverterTheme.Colors.muted)
-                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)

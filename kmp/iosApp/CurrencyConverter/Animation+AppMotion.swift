@@ -12,6 +12,7 @@ extension TimelineSchedule where Self == AnimationTimelineSchedule {
 
 struct IntroCoinMotion {
     static let haloPeakScale = 1.13
+    static let splashDuration: Duration = .milliseconds(500)
 
     let angle: Double
     let scale: Double

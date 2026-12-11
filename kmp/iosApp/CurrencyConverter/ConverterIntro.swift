@@ -51,11 +51,28 @@ struct ConverterIntro: View {
     }
 }
 
+struct ConverterSplash: View {
+    let onFinish: () -> Void
+
+    var body: some View {
+        CoinStage(isInteractive: false)
+            .accessibilityHidden(true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(ConverterTheme.Colors.canvas.ignoresSafeArea())
+            .task {
+                try? await Task.sleep(for: IntroCoinMotion.splashDuration)
+                guard !Task.isCancelled else { return }
+                onFinish()
+            }
+    }
+}
+
 private struct CoinStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var pulse = 0
     @State private var haloScale = 1.0
+    var isInteractive = true
 
     var body: some View {
         TimelineView(.coinFrames(paused: reduceMotion || scenePhase != .active)) { context in
@@ -67,22 +84,27 @@ private struct CoinStage: View {
                     .scaleEffect(haloScale)
                 orbitingBubbles
                     .rotationEffect(.degrees(-motion.angle))
-                Button {
-                    pulse += 1
-                } label: {
-                    Image("CoinMark")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: ConverterTheme.Size.coin, height: ConverterTheme.Size.coin)
-                        .rotationEffect(.degrees(motion.angle))
-                        .scaleEffect(motion.scale)
-                        .offset(y: motion.offset)
+                let coin = Image("CoinMark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: ConverterTheme.Size.coin, height: ConverterTheme.Size.coin)
+                    .rotationEffect(.degrees(motion.angle))
+                    .scaleEffect(motion.scale)
+                    .offset(y: motion.offset)
+                if isInteractive {
+                    Button {
+                        pulse += 1
+                    } label: {
+                        coin
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(reduceMotion)
+                    .accessibilityHidden(reduceMotion)
+                    .accessibilityLabel("pulse_coin")
+                    .accessibilityIdentifier("introCoin")
+                } else {
+                    coin
                 }
-                .buttonStyle(.plain)
-                .disabled(reduceMotion)
-                .accessibilityHidden(reduceMotion)
-                .accessibilityLabel("pulse_coin")
-                .accessibilityIdentifier("introCoin")
             }
             .frame(width: ConverterTheme.Size.coinStage, height: ConverterTheme.Size.coinStage)
         }

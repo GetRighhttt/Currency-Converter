@@ -43,6 +43,7 @@
 "region_currency_singular" = "%lld currency";
 "region_currency_plural" = "%lld currencies";
 "continue_conversion" = "Continue with";
+"explore_region" = "Explore";
 "region_north_america" = "North America";
 "region_south_america" = "South America";
 "region_europe" = "Europe";

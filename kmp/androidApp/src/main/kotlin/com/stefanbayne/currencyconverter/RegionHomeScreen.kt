@@ -57,7 +57,7 @@ import com.stefanbayne.currencyconverter.presentation.ConverterViewModel
 import com.stefanbayne.currencyconverter.presentation.CurrencyRegion
 
 /**
- * Shows the world map and region list. A region picked in either place opens its currency map.
+ * Keeps the world map and region list in sync while the user selects a region. Explore opens its currency map.
  *
  * @author Stefan Bayne
  * @since 2026-12-10
@@ -94,10 +94,7 @@ internal fun RegionHomeScreen(viewModel: ConverterViewModel) {
     val activeRegion = selectedRegion ?: CurrencyRegion.entries.firstOrNull { region ->
         region.currencies.any { it.currency.code == state.toCode }
     }
-    val openRegion: (CurrencyRegion) -> Unit = { region ->
-        selectedRegion = region
-        showsRegion = true
-    }
+    val selectRegion: (CurrencyRegion) -> Unit = { selectedRegion = it }
     val mapInset = 4.dp
     val controlInset = ConverterLayout.pageInset - mapInset
     ConverterPage(horizontalInset = mapInset) {
@@ -108,13 +105,16 @@ internal fun RegionHomeScreen(viewModel: ConverterViewModel) {
             color = MaterialTheme.colorScheme.onBackground,
         )
         Column(verticalArrangement = Arrangement.spacedBy((-16).dp)) {
-            WorldMap(activeRegion = activeRegion, onSelect = openRegion)
-            RegionDrawer(activeRegion = activeRegion, onSelect = openRegion)
+            WorldMap(activeRegion = activeRegion, onSelect = selectRegion)
+            RegionDrawer(activeRegion = activeRegion, onSelect = selectRegion)
         }
         Surface(
             onClick = {
-                selectedRegion = null
-                showsConverter = true
+                if (region != null) {
+                    showsRegion = true
+                } else {
+                    showsConverter = true
+                }
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = controlInset),
             color = ConverterColors.accent,
@@ -132,15 +132,19 @@ internal fun RegionHomeScreen(viewModel: ConverterViewModel) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painterResource(R.drawable.ic_swap),
+                        painterResource(if (region == null) R.drawable.ic_swap else R.drawable.ic_map),
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp).rotate(90f),
+                        modifier = Modifier.size(18.dp).rotate(if (region == null) 90f else 0f),
                     )
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.continue_conversion), style = MaterialTheme.typography.bodySmall)
                     Text(
-                        stringResource(R.string.currency_pair, state.fromCode, state.toCode),
+                        stringResource(if (region == null) R.string.continue_conversion else R.string.explore_region),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        if (region == null) stringResource(R.string.currency_pair, state.fromCode, state.toCode)
+                        else stringResource(region.title),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -290,25 +294,21 @@ private fun RegionButton(region: CurrencyRegion, isActive: Boolean, modifier: Mo
         color = if (isActive) colors.secondaryContainer else colors.surface,
         contentColor = colors.onSurface,
     ) {
-        Row(
-            Modifier.heightIn(min = 54.dp).padding(horizontal = 10.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    stringResource(region.title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-                val count = region.currencies.size
-                Text(
-                    pluralStringResource(R.plurals.region_currency_count, count, count),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            ForwardChevron()
+            Text(
+                stringResource(region.title),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            val count = region.currencies.size
+            Text(
+                pluralStringResource(R.plurals.region_currency_count, count, count),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
         }
     }
 }

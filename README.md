@@ -6,7 +6,7 @@ The [Kotlin Multiplatform app](kmp/README.md) runs on Android, iPhone, and iPad.
 
 ## Explore currencies
 
-Tap a region on the world map or in the list to see its currencies. Tap a pin to preview its currency, then open the calculator. The shaded terrain maps and currency catalog are bundled with the app, and a rate saved for a currency pair can be used offline.
+Select a region on the world map or in the list, then tap the yellow Explore button to see its currencies. Tap a pin to preview its currency, then open the calculator. The shaded terrain maps and currency catalog are bundled with the app, and a rate saved for a currency pair can be used offline.
 
 <p>
   <img src="docs/screenshots/kmp/world-map.png" width="240" alt="World terrain map and six currency regions on iPhone" />
