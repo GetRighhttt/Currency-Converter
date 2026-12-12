@@ -43,6 +43,10 @@ final class ConverterScreenModel: ObservableObject {
         }
     }
 
+    func rateHistory(for pair: RateHistoryPair, firstDate: String, lastDate: String) -> IosRateHistory {
+        converter.rateHistory(fromCode: pair.fromCode, toCode: pair.toCode, firstDate: firstDate, lastDate: lastDate)
+    }
+
     deinit {
         converter.close()
     }

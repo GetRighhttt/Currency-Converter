@@ -3,6 +3,7 @@ package com.stefanbayne.currencyconverter.data
 import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -32,5 +33,17 @@ internal class FrankfurterRateApi(private val client: HttpClient) {
             )
             else -> FrankfurterRateResponse.Unavailable
         }
+    }
+
+    suspend fun getHistory(base: String, quote: String, firstDate: String, lastDate: String): List<FrankfurterRateRecord> {
+        val response = client.get("https://api.frankfurter.dev/v2/rates") {
+            parameter("base", base)
+            parameter("quotes", quote)
+            parameter("from", firstDate)
+            parameter("to", lastDate)
+            accept(ContentType.Application.Json)
+        }
+        if (!response.status.isSuccess()) return emptyList()
+        return json.decodeFromString<List<FrankfurterRateRecord>>(response.bodyAsText())
     }
 }

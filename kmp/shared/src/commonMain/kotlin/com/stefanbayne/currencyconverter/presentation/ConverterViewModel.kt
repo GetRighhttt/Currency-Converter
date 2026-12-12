@@ -3,12 +3,17 @@ package com.stefanbayne.currencyconverter.presentation
 import com.stefanbayne.currencyconverter.domain.AmountInput
 import com.stefanbayne.currencyconverter.domain.ConversionOutcome
 import com.stefanbayne.currencyconverter.domain.ConvertCurrency
+import com.stefanbayne.currencyconverter.domain.PriceTagAmounts
 import com.stefanbayne.currencyconverter.domain.RateFailure
 import com.stefanbayne.currencyconverter.presentation.model.AmountUiError
 import com.stefanbayne.currencyconverter.presentation.model.ConversionUiError
 import com.stefanbayne.currencyconverter.presentation.model.ConversionUiResult
 import com.stefanbayne.currencyconverter.presentation.model.ConverterUiState
 import com.stefanbayne.currencyconverter.presentation.model.CurrencyOption
+import com.stefanbayne.currencyconverter.presentation.model.OfflinePrice
+import com.stefanbayne.currencyconverter.presentation.model.OfflineRateUiState
+import com.stefanbayne.currencyconverter.presentation.model.OfflineSave
+import com.stefanbayne.currencyconverter.presentation.model.ScannedPrice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -40,8 +45,46 @@ class ConverterViewModel(
     val currentState: ConverterUiState get() = mutableState.value
 
     val currencies: List<CurrencyOption> get() = currencyOptions
-    val quickAmounts: List<String> = listOf("5", "10", "20", "50", "100")
+    private val presetAmounts = listOf(5, 10, 20, 50, 100)
+    val quickAmounts: List<String> = presetAmounts.map(Int::toString)
     private var request: Job? = null
+    private var offlineRequest: Job? = null
+
+    fun offlineRate(localCode: String): OfflineRateUiState? {
+        val state = currentState
+        val homeCode = state.fromCode
+        if (localCode == homeCode || currencies.none { it.code == localCode }) return null
+        val saved = converter.savedRate(localCode, homeCode)
+        val save = state.offlineSave?.takeIf { it.localCode == localCode && it.homeCode == homeCode }
+        return OfflineRateUiState(
+            localCode = localCode,
+            homeCode = homeCode,
+            rateDate = saved?.date,
+            prices = saved?.let { quote ->
+                presetAmounts.mapNotNull { amount ->
+                    val converted = amount * quote.rate
+                    if (converted.isFinite()) OfflinePrice(amount, converted) else null
+                }
+            }.orEmpty(),
+            isSaving = save?.isSaving == true,
+            saveFailed = save?.isSaving == false && saved == null,
+        )
+    }
+
+    fun saveForOffline(localCode: String) {
+        val rate = offlineRate(localCode) ?: return
+        if (rate.isSaving || rate.rateDate != null) return
+        offlineRequest?.cancel()
+        val saving = OfflineSave(localCode, rate.homeCode, isSaving = true)
+        mutableState.value = currentState.copy(offlineSave = saving)
+        offlineRequest = scope.launch {
+            val saved = converter.downloadRate(localCode, rate.homeCode)
+            ensureActive()
+            mutableState.value = currentState.copy(
+                offlineSave = if (saved == null) saving.copy(isSaving = false) else null,
+            )
+        }
+    }
 
     private fun initialState(lastPair: Pair<String, String>?): ConverterUiState {
         if (lastPair != null && currencies.any { it.code == lastPair.first } &&
@@ -57,6 +100,23 @@ class ConverterViewModel(
         return currencies.filter {
             it.code.contains(term, ignoreCase = true) || it.name.contains(term, ignoreCase = true)
         }
+    }
+
+    fun scannedPrices(lines: List<String>): List<ScannedPrice> =
+        PriceTagAmounts.find(lines, currencies.map { it.code }.toSet()).map { candidate ->
+            ScannedPrice(candidate.amount.replace(".", decimalSeparator), candidate.original, candidate.currencyCode)
+        }
+
+    fun canUseScannedPrice(amount: String): Boolean = parseAmount(amount) is AmountInput.Valid
+
+    fun useScannedPrice(amount: String, fromCode: String, toCode: String): Boolean {
+        if (!canUseScannedPrice(amount) ||
+            currencies.none { it.code == fromCode } || currencies.none { it.code == toCode }
+        ) return false
+        val previous = currentState
+        if (previous.fromCode != fromCode || previous.toCode != toCode) savePair(fromCode, toCode)
+        updateInputs(previous.copy(amount = amount.trim(), fromCode = fromCode, toCode = toCode, amountError = null))
+        return true
     }
 
     fun setAmount(amount: String) {
@@ -95,17 +155,19 @@ class ConverterViewModel(
     fun convert() {
         request?.cancel()
         val previous = currentState
-        val parsed = converter.parseAmount(
-            input = previous.amount,
-            decimalSeparator = decimalSeparator.singleOrNull() ?: '.',
-            groupingSeparator = groupingSeparator.singleOrNull(),
-        )
-        when (parsed) {
+        when (val parsed = parseAmount(previous.amount)) {
             AmountInput.Missing -> showAmountError(previous, AmountUiError.MISSING)
             AmountInput.Invalid -> showAmountError(previous, AmountUiError.INVALID)
             is AmountInput.Valid -> convert(previous, parsed.value)
         }
     }
+
+    private fun parseAmount(amount: String): AmountInput =
+        converter.parseAmount(
+            input = amount,
+            decimalSeparator = decimalSeparator.singleOrNull() ?: '.',
+            groupingSeparator = groupingSeparator.singleOrNull(),
+        )
 
     private fun showAmountError(previous: ConverterUiState, error: AmountUiError) {
         mutableState.value = previous.copy(amountError = error, result = ConversionUiResult.Idle)
@@ -128,7 +190,7 @@ class ConverterViewModel(
             val outcome = converter.convert(amount, pending.fromCode, pending.toCode)
             minimumLoading?.join()
             ensureActive()
-            mutableState.value = pending.copy(result = outcome.toUiResult())
+            mutableState.value = currentState.copy(result = outcome.toUiResult())
         }
     }
 

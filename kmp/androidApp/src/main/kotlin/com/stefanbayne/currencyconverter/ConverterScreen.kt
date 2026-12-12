@@ -31,6 +31,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -56,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stefanbayne.currencyconverter.presentation.ConverterViewModel
+import com.stefanbayne.currencyconverter.presentation.RateHistoryViewModel
 import com.stefanbayne.currencyconverter.presentation.model.AmountUiError
 import com.stefanbayne.currencyconverter.presentation.model.ConversionUiError
 import com.stefanbayne.currencyconverter.presentation.model.ConversionUiResult
@@ -74,11 +76,13 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ConverterScreen(
     viewModel: ConverterViewModel,
+    rateHistory: (String, String) -> RateHistoryViewModel,
     onBack: () -> Unit,
     @StringRes backLabel: Int = R.string.home,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var picker by rememberSaveable { mutableStateOf<CurrencyPicker?>(null) }
+    var showsHistory by rememberSaveable { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val convert = {
         focus.clearFocus()
@@ -124,6 +128,14 @@ internal fun ConverterScreen(
                 verticalArrangement = Arrangement.spacedBy(ConverterLayout.resultActionGap)
             ) {
                 ResultCaption(state.result)
+                if (state.fromCode != state.toCode) {
+                    TextButton(onClick = {
+                        focus.clearFocus()
+                        showsHistory = true
+                    }) {
+                        Text(stringResource(R.string.rate_history))
+                    }
+                }
                 if (success != null && formattedAmount != null) {
                     ResultActions(success, state.amount.trim(), formattedAmount)
                 }
@@ -136,6 +148,16 @@ internal fun ConverterScreen(
         ConverterAction(
             enabled = state.result != ConversionUiResult.Loading,
             onClick = convert
+        )
+    }
+
+    if (showsHistory && state.fromCode != state.toCode) {
+        val history = remember(state.fromCode, state.toCode) { rateHistory(state.fromCode, state.toCode) }
+        RateHistorySheet(
+            viewModel = history,
+            fromCode = state.fromCode,
+            toCode = state.toCode,
+            onClose = { showsHistory = false },
         )
     }
 

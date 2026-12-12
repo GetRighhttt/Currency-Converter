@@ -15,9 +15,10 @@ struct CurrencyPickerScreen: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
 
-    let picker: CurrencyPicker
+    let title: LocalizedStringKey
     let selection: String
     let actions: ConverterViewModel
+    let onSelect: (String) -> Void
 
     var body: some View {
         NavigationStack {
@@ -25,7 +26,8 @@ struct CurrencyPickerScreen: View {
             List(currencies, id: \.code) { currency in
                 let isSelected = currency.code == selection
                 Button {
-                    select(currency.code)
+                    onSelect(currency.code)
+                    dismiss()
                 } label: {
                     HStack(spacing: ConverterTheme.Spacing.compact) {
                         Text(currency.code)
@@ -54,7 +56,7 @@ struct CurrencyPickerScreen: View {
                 }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "currency_search")
-            .navigationTitle(picker.title)
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -62,13 +64,5 @@ struct CurrencyPickerScreen: View {
                 }
             }
         }
-    }
-
-    private func select(_ code: String) {
-        switch picker {
-        case .source: actions.selectFromCurrency(code: code)
-        case .target: actions.selectToCurrency(code: code)
-        }
-        dismiss()
     }
 }

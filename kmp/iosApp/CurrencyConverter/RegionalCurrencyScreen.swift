@@ -2,6 +2,7 @@ import CurrencyShared
 import SwiftUI
 
 struct RegionalCurrencyScreen: View {
+    @Environment(\.locale) private var locale
     let region: CurrencyRegion
     @ObservedObject var model: ConverterScreenModel
     @State private var previewCode: String?
@@ -10,24 +11,49 @@ struct RegionalCurrencyScreen: View {
     private var selectedCode: String { previewCode ?? model.state.toCode }
 
     var body: some View {
+        ScrollViewReader(content: currencyList)
+    }
+
+    private func currencyList(_ scroll: ScrollViewProxy) -> some View {
         List {
             Section {
                 regionalMap
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
+                    .id("regionalCurrencyMap")
                 if let preview = region.currencies.first(where: { $0.currency.code == previewCode }) {
                     currencyRow(preview)
                         .accessibilityIdentifier("regionCurrencyPreview")
-
                         .listRowBackground(ConverterTheme.Colors.selection)
+                    if let rate = model.actions.offlineRate(localCode: preview.currency.code) {
+                        offlineRateRow(rate)
+                            .id(rate.localCode + rate.homeCode)
+                            .listRowBackground(ConverterTheme.Colors.surface)
+                    }
                 }
             }
             Section {
                 ForEach(region.currencies, id: \.currency.code) { choice in
-                    currencyRow(choice)
-                        .listRowBackground(choice.currency.code == selectedCode
-                                           ? ConverterTheme.Colors.selection : ConverterTheme.Colors.surface)
+                    HStack(spacing: 4) {
+                        currencyRow(choice)
+                        if choice.currency.code != model.state.fromCode {
+                            Button {
+                                previewCode = choice.currency.code
+                                scroll.scrollTo("regionalCurrencyMap", anchor: .top)
+                            } label: {
+                                Image(systemName: "arrow.down.circle")
+                                    .frame(width: ConverterTheme.Size.touchTarget,
+                                           height: ConverterTheme.Size.touchTarget)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(Text("offline_prices") + Text(verbatim: ", \(choice.destination)"))
+                            .accessibilityIdentifier("regionOffline_\(choice.currency.code)")
+                        }
+                    }
+                    .listRowBackground(choice.currency.code == selectedCode
+                                       ? ConverterTheme.Colors.selection : ConverterTheme.Colors.surface)
                 }
             } header: {
                 let count = region.currencies.count
@@ -45,6 +71,52 @@ struct RegionalCurrencyScreen: View {
         .navigationDestination(isPresented: $showsConverter) {
             ConverterScreen(model: model)
         }
+    }
+
+    private func offlineRateRow(_ rate: OfflineRateUiState) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: "\(rate.localCode) → \(rate.homeCode)")
+                .font(ConverterTheme.Typography.compactLabel.monospaced())
+                .foregroundStyle(ConverterTheme.Colors.muted)
+
+            if let date = rate.rateDate {
+                Text(String(format: String(localized: "saved_rate_date"), date))
+                    .font(ConverterTheme.Typography.label)
+                DisclosureGroup("offline_prices") {
+                    ForEach(rate.prices, id: \.localAmount) { price in
+                        let local = price.localAmount.formatted(.number.locale(locale))
+                        let home = price.homeAmount.formatted(
+                            .number.precision(.fractionLength(0...2)).locale(locale)
+                        )
+                        Text(verbatim: "\(local) \(rate.localCode) = \(home) \(rate.homeCode)")
+                            .font(ConverterTheme.Typography.label.monospacedDigit())
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 6)
+                    }
+                }
+                .accessibilityIdentifier("offlinePrices")
+            } else {
+                Button {
+                    model.actions.saveForOffline(localCode: rate.localCode)
+                } label: {
+                    Label(rate.isSaving ? "saving_offline_rate" : "save_for_offline",
+                          systemImage: "arrow.down.circle")
+                        .font(ConverterTheme.Typography.action)
+                        .frame(minHeight: ConverterTheme.Size.touchTarget, alignment: .leading)
+                }
+                .buttonStyle(.borderless)
+                .disabled(rate.isSaving)
+                .accessibilityIdentifier("saveForOffline")
+
+                if rate.saveFailed {
+                    Text("offline_save_failed")
+                        .font(ConverterTheme.Typography.compactLabel)
+                        .foregroundStyle(ConverterTheme.Colors.error)
+                }
+            }
+        }
+        .foregroundStyle(ConverterTheme.Colors.ink)
+        .padding(.vertical, 6)
     }
 
     private var regionalMap: some View {

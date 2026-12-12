@@ -7,6 +7,13 @@ package com.stefanbayne.currencyconverter.domain
  * @since 2026-12-06
  */
 class ConvertCurrency(private val repository: ExchangeRateRepository) {
+    fun savedRate(from: String, to: String): RateLookup.Found? = repository.savedRate(from, to)
+
+    suspend fun downloadRate(from: String, to: String): RateLookup.Found? {
+        repository.getRate(from, to)
+        return savedRate(from, to)
+    }
+
     fun parseAmount(
         input: String,
         decimalSeparator: Char = '.',

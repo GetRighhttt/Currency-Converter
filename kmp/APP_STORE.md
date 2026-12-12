@@ -14,9 +14,34 @@
 
 The iPhone and iPad app uses bundle ID `com.stefanbayne.currencyconverter` and displays Currency Converter on the Home Screen. [App Store Connect record](https://appstoreconnect.apple.com/apps/6843688162/distribution/info)
 
+## Version 0.3.0
+
+The iOS and iPadOS candidate is build `6`. On December 11, 2026, App Store Connect showed version `0.2.0` (build `4`) as **Ready for Distribution**. TestFlight also has `0.2.0` build `5`. The version sidebar showed no `0.3.0` draft.
+
+### What’s New
+
+Save a destination’s exchange rate before you travel and check common prices offline. Scan a price tag, choose the price, and confirm the currencies before converting. Open Rate History to see 30 days of published rates and revisit a saved chart offline.
+
+### App Review notes
+
+Currency Converter is a free travel calculator for iPhone and iPad. It requires no account or location permission. Use an internet connection for the initial rate and rate history requests.
+
+1. On first launch, tap **Start converting**. Select **Europe**, then tap **Explore**. Tap a currency pin or the download icon beside **Euro area**. Tap **Save for Offline** and open **Offline Prices**. The preview shows common euro amounts converted to the calculator’s **From** currency.
+2. Open the calculator. Choose **CAD** and **EUR**, enter **20**, and tap **Convert**. Tap **Rate History** under the result and tap an earlier point. The chart shows the rate and its date.
+3. Tap **Scan Price Tag**, then **Open Camera**. Allow camera access if prompted. Photograph a tag with a price such as **EUR 12.99**. Choose the price if there are several, confirm the amount and currencies, and tap **Use Price**. You can also enter the amount by hand. Tap **Convert** to calculate the result.
+4. After saving a rate and opening a chart online, disconnect and relaunch the app. Return to the same destination and currency pair to reopen the offline prices and saved chart.
+
+The app reads the photo on the device and discards it after recognition. It sends only currency codes and, for history, the date range to Frankfurter over HTTPS. Conversion calculations run on the device. **Privacy & Support** is below the calculator.
+
+### Before submission
+
+- Match the hosted privacy policy to the optional camera and on-device photo processing disclosures in the app and repository. Verify the hosted text from the public listing URL.
+- Verify a live photo of a printed price tag on the release candidate. The development build passed an end-to-end scan with a sample image and opened the camera on the physical iPhone.
+- Review the inherited iPhone and iPad screenshots and add current examples of Scan Price Tag, Rate History, and Offline Prices where helpful.
+
 ## Version 0.2.0
 
-Build `4` was archived from `fad4815` on `master` with Xcode 27.2 and exported with Apple Distribution signing. Xcode confirmed the upload, and App Store Connect accepted build `4` for the version. On December 10, 2026, App Store Connect showed version `0.2.0` as **Waiting for Review**. Version `0.1.0` remains the live version.
+Build `4` was archived from `fad4815` on `master` with Xcode 27.2 and exported with Apple Distribution signing. Xcode confirmed the upload, and App Store Connect accepted build `4` for the version. App Store Connect showed version `0.2.0` as **Ready for Distribution** on December 11, 2026.
 
 - The physical iPhone 17 Pro running iOS 27.3 passed the region confirmation, currency preview, live 20 CAD to 12.86 EUR conversion, copy confirmation, and saved pair checks.
 - The iPhone 17 Pro Max simulator on iOS 26.5 and iPad Pro 13-inch simulator on iPadOS 27.0 passed the same walkthrough. The iPad also passed the landscape map check.

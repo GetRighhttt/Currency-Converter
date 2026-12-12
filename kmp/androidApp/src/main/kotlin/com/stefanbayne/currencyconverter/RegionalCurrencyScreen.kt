@@ -18,15 +18,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +41,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -46,8 +51,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.stefanbayne.currencyconverter.presentation.ConverterViewModel
 import com.stefanbayne.currencyconverter.presentation.CurrencyRegion
 import com.stefanbayne.currencyconverter.presentation.RegionalCurrency
+import com.stefanbayne.currencyconverter.presentation.model.OfflineRateUiState
+import java.text.NumberFormat
+import kotlinx.coroutines.launch
 
 /**
  * Shows a region’s offline map and currency list. Tapping a pin previews its currency.
@@ -58,12 +68,17 @@ import com.stefanbayne.currencyconverter.presentation.RegionalCurrency
 @Composable
 internal fun RegionalCurrencyScreen(
     region: CurrencyRegion,
-    targetCode: String,
+    viewModel: ConverterViewModel,
     onBack: () -> Unit,
     onSelect: (String) -> Unit,
 ) {
+    val state = viewModel.state.collectAsStateWithLifecycle().value
     var previewCode by rememberSaveable(region) { mutableStateOf<String?>(null) }
-    val activeCode = previewCode ?: targetCode
+    val activeCode = previewCode ?: state.toCode
+    val preview = region.currencies.firstOrNull { it.currency.code == previewCode }
+    val offlineRate = preview?.let { viewModel.offlineRate(it.currency.code) }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     val selectCurrency: (String) -> Unit = { code ->
         previewCode = null
         onSelect(code)
@@ -93,15 +108,20 @@ internal fun RegionalCurrencyScreen(
             }
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = ConverterLayout.pageInset),
+                state = listState,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 item {
                     RegionalMap(region, activeCode) { previewCode = it?.currency?.code }
                 }
-                val preview = region.currencies.firstOrNull { it.currency.code == previewCode }
                 if (preview != null) {
                     item {
                         RegionalCurrencyRow(preview, isSelected = true, onSelect = selectCurrency)
+                    }
+                }
+                if (offlineRate != null) {
+                    item(key = "offline_${offlineRate.localCode}_${offlineRate.homeCode}") {
+                        OfflineRateRow(offlineRate) { viewModel.saveForOffline(offlineRate.localCode) }
                     }
                 }
                 item {
@@ -114,7 +134,99 @@ internal fun RegionalCurrencyScreen(
                     )
                 }
                 items(region.currencies, key = { it.currency.code }) { choice ->
-                    RegionalCurrencyRow(choice, choice.currency.code == activeCode, selectCurrency)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RegionalCurrencyRow(
+                            choice,
+                            choice.currency.code == activeCode,
+                            selectCurrency,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (choice.currency.code != state.fromCode) {
+                            IconButton(onClick = {
+                                previewCode = choice.currency.code
+                                scope.launch { listState.scrollToItem(0) }
+                            }) {
+                                Icon(
+                                    painterResource(R.drawable.ic_offline),
+                                    contentDescription = stringResource(
+                                        R.string.offline_prices_destination, choice.destination
+                                    ),
+                                    tint = colors.primary,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OfflineRateRow(rate: OfflineRateUiState, onSave: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val rateDate = rate.rateDate
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = colors.surface,
+        contentColor = colors.onSurface,
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Text(
+                stringResource(R.string.currency_pair, rate.localCode, rate.homeCode),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                fontFamily = FontFamily.Monospace,
+            )
+            if (rateDate != null) {
+                Text(
+                    stringResource(R.string.saved_rate, rateDate),
+                    modifier = Modifier.padding(top = 6.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                TextButton(onClick = { expanded = !expanded }) {
+                    Text(stringResource(R.string.offline_prices))
+                    Icon(
+                        painterResource(R.drawable.ic_chevron_down),
+                        contentDescription = null,
+                        modifier = Modifier.padding(start = 6.dp).size(14.dp)
+                            .rotate(if (expanded) 180f else 0f),
+                    )
+                }
+                if (expanded) {
+                    val locale = LocalConfiguration.current.locales[0]
+                    val format = remember(locale) {
+                        NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 2 }
+                    }
+                    for (price in rate.prices) {
+                        Text(
+                            stringResource(
+                                R.string.share_conversion,
+                                stringResource(R.string.currency_label, format.format(price.localAmount), rate.localCode),
+                                stringResource(R.string.currency_label, format.format(price.homeAmount), rate.homeCode),
+                            ),
+                            modifier = Modifier.padding(bottom = 6.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            } else {
+                TextButton(onClick = onSave, enabled = !rate.isSaving) {
+                    Icon(
+                        painterResource(R.drawable.ic_offline),
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 6.dp).size(24.dp),
+                    )
+                    Text(stringResource(if (rate.isSaving) R.string.saving_offline_rate else R.string.save_for_offline))
+                }
+                if (rate.saveFailed) {
+                    Text(
+                        stringResource(R.string.offline_save_failed),
+                        color = colors.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
         }
@@ -173,11 +285,12 @@ private fun RegionalCurrencyRow(
     choice: RegionalCurrency,
     isSelected: Boolean,
     onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = { onSelect(choice.currency.code) },
-        modifier = Modifier.fillMaxWidth().semantics { selected = isSelected },
+        modifier = modifier.fillMaxWidth().semantics { selected = isSelected },
         shape = RoundedCornerShape(12.dp),
         color = if (isSelected) colors.secondaryContainer else colors.surface,
         contentColor = colors.onSurface,

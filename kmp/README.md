@@ -4,6 +4,8 @@ On first launch, tap the coin to make its halo pulse. Start converting opens the
 
 Enter an amount or choose a preset, select two currencies, and tap Convert. Search the picker by name or code. After a conversion, Copy puts the converted amount and currency code on the clipboard. Share opens the system share sheet with both amounts and the rate date when available. Changing an input clears the result and cancels any rate request in progress.
 
+On iOS, tap **Scan Price Tag** to open the scanner page. Tap **Open Camera** to photograph one tag or enter the amount by hand. Choose a price if the tag shows more than one, check the amount and both currencies, and tap **Use Price** to fill the calculator.
+
 The Android app uses Jetpack Compose and the iOS app uses SwiftUI. Both render state from the shared Kotlin ViewModel. Shared domain code validates the amount and applies the rate. The data layer decodes Frankfurter responses and maps them to domain quotes. The app remembers the last selected pair when it reopens, with an empty amount field.
 
 ## Theme and components
@@ -27,7 +29,11 @@ The [Atlas artwork](map-art/atlas) preserves the iPhone comparison build’s wor
 
 [Frankfurter v2](https://frankfurter.dev/#faq) permits commercial use of its default blended rates and requires no API key. The app sends the two currency codes over HTTPS and multiplies the amount on-device. It shows the date returned by Frankfurter. These are reference rates, and the public service has no uptime guarantee.
 
-After a rate lookup succeeds, the app saves the rate and its date on the device for that currency pair. If a later request fails because of a connection problem, the app uses the saved rate and shows its date under the result. Convert once online in the direction you plan to use offline.
+After a rate lookup succeeds, the app saves the rate and its date on the device for that currency pair. If a later request fails because of a connection problem, the app uses the saved rate and shows its date under the result.
+
+Before traveling, tap a destination pin or the download icon next to a currency. Tap **Save for Offline** to save the rate from the destination currency to the calculator's **From** currency. Open **Offline Prices** to see what 5, 10, 20, 50, and 100 cost in your home currency. The table and rate date are available the next time you open the destination, even without a connection.
+
+Tap **Rate History** below the calculator result to see the last 30 days of published rates for the selected pair. Tap the chart to see an earlier rate. The app saves the last chart you opened for each direction. When a refresh fails, **Saved rate** shows the date of the newest rate in the saved chart.
 
 The picker and region map share a bundled list of 158 currencies, including 43 in Africa. You can browse and search the catalog offline. New exchange rates use Frankfurter’s free public API.
 

@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stefanbayne.currencyconverter.presentation.ConverterViewModel
+import com.stefanbayne.currencyconverter.presentation.RateHistoryViewModel
 import com.stefanbayne.currencyconverter.presentation.CurrencyRegion
 
 /**
@@ -63,7 +64,10 @@ import com.stefanbayne.currencyconverter.presentation.CurrencyRegion
  * @since 2026-12-10
  */
 @Composable
-internal fun RegionHomeScreen(viewModel: ConverterViewModel) {
+internal fun RegionHomeScreen(
+    viewModel: ConverterViewModel,
+    rateHistory: (String, String) -> RateHistoryViewModel,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var selectedRegion by rememberSaveable { mutableStateOf<CurrencyRegion?>(null) }
     var showsRegion by rememberSaveable { mutableStateOf(false) }
@@ -72,7 +76,7 @@ internal fun RegionHomeScreen(viewModel: ConverterViewModel) {
     BackHandler(enabled = showsConverter) { showsConverter = false }
     if (showsConverter) {
         val backLabel = selectedRegion?.title ?: R.string.home
-        ConverterScreen(viewModel, onBack = { showsConverter = false }, backLabel = backLabel)
+        ConverterScreen(viewModel, rateHistory, onBack = { showsConverter = false }, backLabel = backLabel)
         return
     }
 
@@ -81,7 +85,7 @@ internal fun RegionHomeScreen(viewModel: ConverterViewModel) {
         BackHandler { showsRegion = false }
         RegionalCurrencyScreen(
             region = region,
-            targetCode = state.toCode,
+            viewModel = viewModel,
             onBack = { showsRegion = false },
             onSelect = { code ->
                 viewModel.selectToCurrency(code)

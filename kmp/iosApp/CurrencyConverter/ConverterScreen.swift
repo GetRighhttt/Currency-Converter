@@ -11,6 +11,8 @@ struct ConverterScreen: View {
     @ObservedObject var model: ConverterScreenModel
     @State private var picker: CurrencyPicker?
     @State private var showsSupport = false
+    @State private var showsPriceTag = false
+    @State private var historyPair: RateHistoryPair?
 
     private var usesTabletLayout: Bool {
         UIDevice.current.userInterfaceIdiom == .pad && horizontalSizeClass == .regular
@@ -30,6 +32,15 @@ struct ConverterScreen: View {
                 ticket
                 resultFooter
             }
+            Button {
+                amountFocused = false
+                showsPriceTag = true
+            } label: {
+                Label("scan_price_tag", systemImage: "camera")
+                    .font(ConverterTheme.Typography.action)
+                    .frame(minHeight: ConverterTheme.Size.touchTarget)
+            }
+            .accessibilityIdentifier("scanPriceTag")
             QuickAmounts(values: model.actions.quickAmounts, amount: model.state.amount) { amount in
                 amountFocused = false
                 model.actions.setAmount(amount: amount)
@@ -58,10 +69,21 @@ struct ConverterScreen: View {
         }
         .sheet(item: $picker) { selectedPicker in
             CurrencyPickerScreen(
-                picker: selectedPicker,
+                title: selectedPicker.title,
                 selection: selectedPicker == .source ? model.state.fromCode : model.state.toCode,
                 actions: model.actions
-            )
+            ) { code in
+                switch selectedPicker {
+                case .source: model.actions.selectFromCurrency(code: code)
+                case .target: model.actions.selectToCurrency(code: code)
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showsPriceTag) {
+            PriceTagScanScreen(state: model.state, actions: model.actions)
+        }
+        .sheet(item: $historyPair) { pair in
+            RateHistoryScreen(pair: pair, converter: model)
         }
         .onReceive(model.$state) { state in
             if let announcement = resultAnnouncement(for: state) {
@@ -135,6 +157,17 @@ struct ConverterScreen: View {
                 .foregroundStyle(ConverterTheme.Colors.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("converterResultCaption")
+            if model.state.fromCode != model.state.toCode {
+                Button {
+                    amountFocused = false
+                    historyPair = RateHistoryPair(fromCode: model.state.fromCode, toCode: model.state.toCode)
+                } label: {
+                    Label("rate_history", systemImage: "chart.line.uptrend.xyaxis")
+                        .font(ConverterTheme.Typography.action)
+                        .frame(minHeight: ConverterTheme.Size.touchTarget, alignment: .leading)
+                }
+                .accessibilityIdentifier("rateHistory")
+            }
             if let success = model.state.result as? ConversionUiResultSuccess {
                 ConverterResultActions(
                     copyText: resultAnnouncementText(success),

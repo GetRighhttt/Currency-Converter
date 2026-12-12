@@ -8,4 +8,5 @@ package com.stefanbayne.currencyconverter.domain
  */
 fun interface ExchangeRateRepository {
     suspend fun getRate(from: String, to: String): RateLookup
+    fun savedRate(from: String, to: String): RateLookup.Found? = null
 }

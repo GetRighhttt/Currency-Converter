@@ -22,8 +22,11 @@ import com.stefanbayne.currencyconverter.data.FrankfurterRateRepository
 import com.stefanbayne.currencyconverter.data.createFrankfurterClient
 import com.stefanbayne.currencyconverter.domain.ConvertCurrency
 import com.stefanbayne.currencyconverter.presentation.ConverterViewModel
+import com.stefanbayne.currencyconverter.presentation.RateHistoryViewModel
 import io.ktor.client.engine.android.Android
 import java.text.DecimalFormatSymbols
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * Hosts the converter and keeps its state and network client alive across activity recreation.
@@ -55,7 +58,7 @@ class MainActivity : ComponentActivity() {
                         introSeen = true
                     }
                     showsSplash -> ConverterSplash { showsSplash = false }
-                    else -> RegionHomeScreen(owner.converter)
+                    else -> RegionHomeScreen(owner.converter, owner::rateHistory)
                 }
             }
         }
@@ -75,14 +78,27 @@ private class AndroidConverterViewModel(
         read = { key -> preferences.getString(key, null) },
         write = { key, value -> preferences.edit { putString(key, value) } },
     )
+    private val repository = FrankfurterRateRepository(client, converterPreferences)
     val converter = ConverterViewModel(
-        converter = ConvertCurrency(FrankfurterRateRepository(client, converterPreferences)),
+        converter = ConvertCurrency(repository),
         scope = viewModelScope,
         decimalSeparator = symbols.decimalSeparator.toString(),
         groupingSeparator = symbols.groupingSeparator.toString(),
         lastPair = converterPreferences.lastPair(),
         savePair = converterPreferences::savePair,
     )
+
+    fun rateHistory(fromCode: String, toCode: String): RateHistoryViewModel {
+        val today = LocalDate.now(ZoneOffset.UTC)
+        return RateHistoryViewModel(
+            repository = repository,
+            scope = viewModelScope,
+            fromCode = fromCode,
+            toCode = toCode,
+            firstDate = today.minusDays(29).toString(),
+            lastDate = today.toString(),
+        )
+    }
 
     override fun onCleared() {
         client.close()

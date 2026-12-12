@@ -14,4 +14,7 @@ data class ConverterUiState(
     val amountError: AmountUiError? = null,
     val result: ConversionUiResult = ConversionUiResult.Idle,
     val rateRequestCount: Long = 0,
+    val offlineSave: OfflineSave? = null,
 )
+
+data class OfflineSave(val localCode: String, val homeCode: String, val isSaving: Boolean)

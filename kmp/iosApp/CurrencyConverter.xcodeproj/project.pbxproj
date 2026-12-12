@@ -19,6 +19,10 @@
         A10000000000000000000011 /* ConverterSupportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011; };
         A10000000000000000000012 /* RegionHomeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012; };
         A10000000000000000000013 /* RegionalCurrencyScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013; };
+        A10000000000000000000014 /* PriceTagScanScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014; };
+        A10000000000000000000015 /* PriceTagCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015; };
+        A10000000000000000000016 /* PriceTagTextRecognition.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016; };
+        A10000000000000000000017 /* RateHistoryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +40,10 @@
         A20000000000000000000011 /* ConverterSupportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConverterSupportSheet.swift; sourceTree = "<group>"; };
         A20000000000000000000012 /* RegionHomeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionHomeScreen.swift; sourceTree = "<group>"; };
         A20000000000000000000013 /* RegionalCurrencyScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegionalCurrencyScreen.swift; sourceTree = "<group>"; };
+        A20000000000000000000014 /* PriceTagScanScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceTagScanScreen.swift; sourceTree = "<group>"; };
+        A20000000000000000000015 /* PriceTagCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceTagCamera.swift; sourceTree = "<group>"; };
+        A20000000000000000000016 /* PriceTagTextRecognition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceTagTextRecognition.swift; sourceTree = "<group>"; };
+        A20000000000000000000017 /* RateHistoryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateHistoryScreen.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -64,6 +72,10 @@
                 A20000000000000000000012 /* RegionHomeScreen.swift */,
                 A20000000000000000000013 /* RegionalCurrencyScreen.swift */,
                 A20000000000000000000003 /* CurrencyPickerScreen.swift */,
+                A20000000000000000000014 /* PriceTagScanScreen.swift */,
+                A20000000000000000000015 /* PriceTagCamera.swift */,
+                A20000000000000000000016 /* PriceTagTextRecognition.swift */,
+                A20000000000000000000017 /* RateHistoryScreen.swift */,
                 A20000000000000000000007 /* ConverterTheme.swift */,
                 A20000000000000000000008 /* ConverterComponents.swift */,
                 75CF940A33AE482CB6BCE55F /* Animation+AppMotion.swift */,
@@ -158,6 +170,10 @@
                 A10000000000000000000012 /* RegionHomeScreen.swift in Sources */,
                 A10000000000000000000013 /* RegionalCurrencyScreen.swift in Sources */,
                 A10000000000000000000003 /* CurrencyPickerScreen.swift in Sources */,
+                A10000000000000000000014 /* PriceTagScanScreen.swift in Sources */,
+                A10000000000000000000015 /* PriceTagCamera.swift in Sources */,
+                A10000000000000000000016 /* PriceTagTextRecognition.swift in Sources */,
+                A10000000000000000000017 /* RateHistoryScreen.swift in Sources */,
                 A10000000000000000000006 /* ConverterTheme.swift in Sources */,
                 A10000000000000000000007 /* ConverterComponents.swift in Sources */,
                 7A1AF9A0764D4BAA93EC20D5 /* Animation+AppMotion.swift in Sources */,
@@ -213,18 +229,19 @@
             buildSettings = {
                 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
                 CODE_SIGN_STYLE = Automatic;
-                CURRENT_PROJECT_VERSION = 4;
+                CURRENT_PROJECT_VERSION = 6;
                 ENABLE_USER_SCRIPT_SANDBOXING = NO;
                 "EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
                 FRAMEWORK_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)");
                 GENERATE_INFOPLIST_FILE = YES;
                 INFOPLIST_KEY_CFBundleDisplayName = "Currency Converter";
                 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+                INFOPLIST_KEY_NSCameraUsageDescription = "Scan a price tag to fill in the amount you want to convert.";
                 INFOPLIST_KEY_UILaunchScreen_Generation = YES;
                 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad =
                     "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
                 LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-                MARKETING_VERSION = 0.2.0;
+                MARKETING_VERSION = 0.3.0;
                 OTHER_LDFLAGS = ("$(inherited)", "-framework", CurrencyShared);
                 PRODUCT_BUNDLE_IDENTIFIER = com.stefanbayne.currencyconverter;
                 PRODUCT_NAME = "$(TARGET_NAME)";
@@ -239,18 +256,19 @@
             buildSettings = {
                 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
                 CODE_SIGN_STYLE = Automatic;
-                CURRENT_PROJECT_VERSION = 4;
+                CURRENT_PROJECT_VERSION = 6;
                 ENABLE_USER_SCRIPT_SANDBOXING = NO;
                 "EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
                 FRAMEWORK_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)");
                 GENERATE_INFOPLIST_FILE = YES;
                 INFOPLIST_KEY_CFBundleDisplayName = "Currency Converter";
                 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+                INFOPLIST_KEY_NSCameraUsageDescription = "Scan a price tag to fill in the amount you want to convert.";
                 INFOPLIST_KEY_UILaunchScreen_Generation = YES;
                 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad =
                     "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
                 LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-                MARKETING_VERSION = 0.2.0;
+                MARKETING_VERSION = 0.3.0;
                 OTHER_LDFLAGS = ("$(inherited)", "-framework", CurrencyShared);
                 PRODUCT_BUNDLE_IDENTIFIER = com.stefanbayne.currencyconverter;
                 PRODUCT_NAME = "$(TARGET_NAME)";

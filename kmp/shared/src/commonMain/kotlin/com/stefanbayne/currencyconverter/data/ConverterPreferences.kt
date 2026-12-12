@@ -1,6 +1,8 @@
 package com.stefanbayne.currencyconverter.data
 
 import com.stefanbayne.currencyconverter.domain.RateLookup
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 
 /**
  * Stores the last selected pair and the most recent reference rate fetched for each pair.
@@ -39,7 +41,21 @@ class ConverterPreferences(
         }
     }
 
+    internal fun savedHistory(from: String, to: String): List<FrankfurterRateRecord> {
+        val encoded = read(historyKey(from, to)) ?: return emptyList()
+        return try {
+            Json.decodeFromString<List<FrankfurterRateRecord>>(encoded)
+        } catch (_: SerializationException) {
+            emptyList()
+        }
+    }
+
+    internal fun saveHistory(from: String, to: String, records: List<FrankfurterRateRecord>) {
+        write(historyKey(from, to), Json.encodeToString(records))
+    }
+
     private fun rateKey(from: String, to: String): String = "rate_${from}_$to"
+    private fun historyKey(from: String, to: String): String = "history_${from}_$to"
 }
 
 private val referenceDateFormat = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
