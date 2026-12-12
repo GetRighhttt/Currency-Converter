@@ -218,9 +218,7 @@ struct RegionHomeScreen: View {
     }
 }
 
-extension CurrencyRegion: @retroactive Identifiable {
-    public var id: String { name }
-
+extension CurrencyRegion {
     var title: LocalizedStringKey {
         switch self {
         case .northAmerica: "region_north_america"

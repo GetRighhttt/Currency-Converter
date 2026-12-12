@@ -179,6 +179,7 @@ private struct HistoryChartPoint: Identifiable {
     var id: Date { date }
 }
 
+/// Owns the shared history subscription and maps server dates to chart points in UTC.
 @MainActor
 private final class RateHistoryScreenModel: ObservableObject {
     @Published private(set) var state: RateHistoryUiState

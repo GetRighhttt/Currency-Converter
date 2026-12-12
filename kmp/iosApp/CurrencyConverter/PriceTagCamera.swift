@@ -2,6 +2,7 @@ import ImageIO
 import SwiftUI
 import UIKit
 
+/// Returns the captured photo, or nil when the camera is dismissed without a capture.
 struct PriceTagCamera: UIViewControllerRepresentable {
     let onCapture: (UIImage?) -> Void
 
@@ -18,7 +19,7 @@ struct PriceTagCamera: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
 
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let onCapture: (UIImage?) -> Void
+        private let onCapture: (UIImage?) -> Void
 
         init(onCapture: @escaping (UIImage?) -> Void) { self.onCapture = onCapture }
 

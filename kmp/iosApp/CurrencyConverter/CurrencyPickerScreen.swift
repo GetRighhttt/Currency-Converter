@@ -1,7 +1,7 @@
 import CurrencyShared
 import SwiftUI
 
-enum CurrencyPicker: String, Identifiable {
+enum CurrencyPicker: Identifiable {
     case source
     case target
 

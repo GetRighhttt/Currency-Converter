@@ -1,6 +1,7 @@
 import ImageIO
 import Vision
 
+/// Runs synchronous Vision recognition off the caller’s actor and forwards task cancellation.
 enum PriceTagTextRecognition {
     static func lines(in pixels: CGImage, orientation: CGImagePropertyOrientation) async -> [String] {
         let recognition = Task.detached(priority: .userInitiated) {
