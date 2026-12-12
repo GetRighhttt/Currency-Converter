@@ -33,11 +33,19 @@ Currency Converter is a free travel calculator for iPhone and iPad. It requires 
 
 The app reads the photo on the device and discards it after recognition. It sends only currency codes and, for history, the date range to Frankfurter over HTTPS. Conversion calculations run on the device. **Privacy & Support** is below the calculator.
 
+### Release checks
+
+- Build `6` was archived from `185ba0c` on `master` using Xcode 27.2 and the iOS 27.2 SDK. Xcode exported a local Apple Distribution-signed IPA. Its signature, bundle ID, version, camera permission text, privacy manifest, and matching dSYM passed local checks.
+- The archived Release app passed five checks on a physical iPhone 17 Pro running iOS 27.3. It converted 20 CAD to 12.88 EUR, copied the result, and restored the selected pair after relaunch. It opened Rate History in both directions and selected an earlier point, saved and reopened EUR → GBP Offline Prices, opened the scanner camera, and applied a manually entered scanner amount.
+- The iPad Pro 13-inch (M5) simulator running iPadOS 27.0 passed five Release checks. These covered live conversion, landscape browsing, Rate History, saving and reopening Offline Prices, and manual scanner entry.
+- Shared host tests, Android release assembly, and Android release lint passed. The Android emulator also reopened a saved chart in airplane mode during development.
+- The release package contains seven 1206 × 2622 iPhone screenshots and seven 2064 × 2752 iPad screenshots from build `6`. They include a conversion, Rate History, Offline Prices, Scan Price Tag, both map views, and the currency picker. Review the selection before uploading. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+
 ### Before submission
 
-- Match the hosted privacy policy to the optional camera and on-device photo processing disclosures in the app and repository. Verify the hosted text from the public listing URL.
-- Verify a live photo of a printed price tag on the release candidate. The development build passed an end-to-end scan with a sample image and opened the camera on the physical iPhone.
-- Review the inherited iPhone and iPad screenshots and add current examples of Scan Price Tag, Rate History, and Offline Prices where helpful.
+- Update the hosted privacy policy with the optional camera and on-device photo processing disclosures from the repository. On December 11, 2026, the public policy still showed the earlier text about rate lookups and the intro setting.
+- Verify a live photo of a printed price tag on the release candidate. The development build passed an end-to-end scan with a sample image. The physical release checks covered opening the camera and confirming a manually entered amount.
+- Create the App Store Connect version and upload build `6` when the release is authorized. Xcode completed local export and signature checks. App Store Connect still needs to process the build.
 
 ## Version 0.2.0
 
