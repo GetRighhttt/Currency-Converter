@@ -24,6 +24,7 @@
         A10000000000000000000016 /* PriceTagTextRecognition.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016; };
         A10000000000000000000017 /* RateHistoryScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017; };
         A10000000000000000000018 /* PriceTagScanModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018; };
+        A10000000000000000000019 /* ViewModelTaskScope.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +47,7 @@
         A20000000000000000000016 /* PriceTagTextRecognition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceTagTextRecognition.swift; sourceTree = "<group>"; };
         A20000000000000000000017 /* RateHistoryScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateHistoryScreen.swift; sourceTree = "<group>"; };
         A20000000000000000000018 /* PriceTagScanModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceTagScanModel.swift; sourceTree = "<group>"; };
+        A20000000000000000000019 /* ViewModelTaskScope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelTaskScope.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -76,6 +78,7 @@
                 A20000000000000000000003 /* CurrencyPickerScreen.swift */,
                 A20000000000000000000014 /* PriceTagScanScreen.swift */,
                 A20000000000000000000018 /* PriceTagScanModel.swift */,
+                A20000000000000000000019 /* ViewModelTaskScope.swift */,
                 A20000000000000000000015 /* PriceTagCamera.swift */,
                 A20000000000000000000016 /* PriceTagTextRecognition.swift */,
                 A20000000000000000000017 /* RateHistoryScreen.swift */,
@@ -175,6 +178,7 @@
                 A10000000000000000000003 /* CurrencyPickerScreen.swift in Sources */,
                 A10000000000000000000014 /* PriceTagScanScreen.swift in Sources */,
                 A10000000000000000000018 /* PriceTagScanModel.swift in Sources */,
+                A10000000000000000000019 /* ViewModelTaskScope.swift in Sources */,
                 A10000000000000000000015 /* PriceTagCamera.swift in Sources */,
                 A10000000000000000000016 /* PriceTagTextRecognition.swift in Sources */,
                 A10000000000000000000017 /* RateHistoryScreen.swift in Sources */,

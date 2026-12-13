@@ -12,6 +12,8 @@ The Android app uses Jetpack Compose and the iOS app uses SwiftUI. Both render s
 
 The iOS [PriceTagScanModel](iosApp/CurrencyConverter/PriceTagScanModel.swift) owns scan state, its deadline, and cancellation; [PriceTagTextRecognition](iosApp/CurrencyConverter/PriceTagTextRecognition.swift) runs Vision recognition off the main actor. Shared [price parsing](shared/src/commonMain/kotlin/com/stefanbayne/currencyconverter/domain/PriceTagAmounts.kt) handles localized digits, currency codes, and ambiguous decimal or grouping separators.
 
+Scanner tasks use `Task.scoped(to:operation:onSuccess:onFailure:)` with a ViewModel-owned `ViewModelTaskScope`. The scope tracks tasks and cancels outstanding work during cleanup or when released. Main-actor success and failure callbacks keep weak ViewModel captures visible; cancellation skips both callbacks. The screen still calls the model’s cleanup when dismissed.
+
 ## Theme and components
 
 Both apps center the intro and calculator in the available space. They scroll when the keyboard or larger text reduces that space. The amount and source currency sit in the upper part of the card, and the converted amount and target currency sit in the charcoal section. The rate date or status appears below the card, followed by Copy and Share when a result is available. In a regular-width iPad window, the form is wider and the heading and amounts use larger type.

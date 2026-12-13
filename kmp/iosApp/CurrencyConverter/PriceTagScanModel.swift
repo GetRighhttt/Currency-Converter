@@ -24,6 +24,7 @@ final class PriceTagScanModel: ObservableObject {
     @Published private(set) var isReading = false
     @Published private(set) var requestingCamera = false
 
+    private let taskScope = ViewModelTaskScope()
     private var recognition: Task<Void, Never>?
     private var deadline: Task<Void, Never>?
     private var generation = UUID()
@@ -93,25 +94,28 @@ final class PriceTagScanModel: ObservableObject {
         let recognize = recognize
         isReading = true
         startDeadline(for: requestID)
-        recognition = Task { [weak self] in
-            let lines = await recognize(pixels, orientation)
-            guard
-                !Task.isCancelled,
-                let self,
-                self.generation == requestID
-            else {
-                return
+        recognition = Task.scoped(
+            to: taskScope,
+            operation: {
+                await recognize(pixels, orientation)
+            },
+            onSuccess: { [weak self] lines in
+                guard let self, self.generation == requestID else { return }
+                self.completeRecognition(with: lines)
+            },
+            onFailure: { [weak self] _ in
+                guard let self, self.generation == requestID else { return }
+                self.stopReading()
+                self.notice = "scan_no_prices"
             }
-            self.completeRecognition(with: lines)
-        }
+        )
     }
 
     /// Invalidates pending recognition and camera permission results without discarding manual edits.
     func stopReading() {
         generation = UUID()
-        deadline?.cancel()
+        taskScope.cancelAll()
         deadline = nil
-        recognition?.cancel()
         recognition = nil
         isReading = false
     }
@@ -129,7 +133,7 @@ final class PriceTagScanModel: ObservableObject {
 
     /// Keeps the UI deadline independent of synchronous Vision work that may finish after cancellation.
     private func startDeadline(for requestID: UUID) {
-        deadline = Task { [weak self, recognitionLimit] in
+        deadline = Task.scoped(to: taskScope) { [weak self, recognitionLimit] in
             do { try await Task.sleep(for: recognitionLimit) } catch { return }
             guard
                 let self,
