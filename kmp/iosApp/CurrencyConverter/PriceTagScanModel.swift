@@ -47,7 +47,13 @@ final class PriceTagScanModel: ObservableObject {
 
     /// Discards permission completions after cancellation or dismissal of this scan session.
     func canOpenCamera() async -> Bool {
-        guard !Task.isCancelled, !requestingCamera, !isReading else { return false }
+        guard
+            !Task.isCancelled,
+            !requestingCamera,
+            !isReading
+        else {
+            return false
+        }
         let requestID = generation
         guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
             notice = "scan_camera_unavailable"
@@ -89,7 +95,13 @@ final class PriceTagScanModel: ObservableObject {
         startDeadline(for: requestID)
         recognition = Task { [weak self] in
             let lines = await recognize(pixels, orientation)
-            guard !Task.isCancelled, let self, self.generation == requestID else { return }
+            guard
+                !Task.isCancelled,
+                let self,
+                self.generation == requestID
+            else {
+                return
+            }
             self.completeRecognition(with: lines)
         }
     }
@@ -119,7 +131,13 @@ final class PriceTagScanModel: ObservableObject {
     private func startDeadline(for requestID: UUID) {
         deadline = Task { [weak self, recognitionLimit] in
             do { try await Task.sleep(for: recognitionLimit) } catch { return }
-            guard let self, self.generation == requestID, self.isReading else { return }
+            guard
+                let self,
+                self.generation == requestID,
+                self.isReading
+            else {
+                return
+            }
             self.stopReading()
             self.notice = "scan_timed_out"
         }

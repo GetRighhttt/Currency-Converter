@@ -162,8 +162,12 @@ struct RegionalCurrencyScreen: View {
             let pin = point(for: choice, in: size)
             return hypot(pin.x - location.x, pin.y - location.y)
         }
-        guard let nearest = region.currencies.min(by: { distance(to: $0) < distance(to: $1) }),
-              distance(to: nearest) <= 22 else { return nil }
+        guard
+            let nearest = region.currencies.min(by: { distance(to: $0) < distance(to: $1) }),
+            distance(to: nearest) <= 22
+        else {
+            return nil
+        }
         return nearest
     }
 

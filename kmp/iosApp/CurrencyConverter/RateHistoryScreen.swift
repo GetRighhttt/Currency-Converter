@@ -147,8 +147,12 @@ struct RateHistoryScreen: View {
                         }
                         guard let anchor else { return }
                         let frame = geometry[anchor]
-                        guard frame.contains(tap.location),
-                              let date: Date = proxy.value(atX: tap.location.x - frame.minX) else { return }
+                        guard
+                            frame.contains(tap.location),
+                            let date: Date = proxy.value(atX: tap.location.x - frame.minX)
+                        else {
+                            return
+                        }
                         selectedDate = points.min {
                             abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date))
                         }?.date
