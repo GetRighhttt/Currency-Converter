@@ -16,7 +16,7 @@ The iPhone and iPad app uses bundle ID `com.stefanbayne.currencyconverter` and d
 
 ## Version 0.3.0
 
-The iOS and iPadOS candidate is build `6`. On December 11, 2026, App Store Connect showed version `0.2.0` (build `4`) as **Ready for Distribution**. TestFlight also has `0.2.0` build `5`. The version sidebar showed no `0.3.0` draft.
+The iOS and iPadOS candidate is build `6`. On December 11, 2026, App Store Connect showed `0.3.0` as **Ready for Review**. The draft submission lists `0.3.0` (build `6`) as its one item ready to submit. App Store Connect showed `0.2.0` (build `4`) as **Ready for Distribution**. TestFlight also has `0.2.0` build `5`.
 
 ### What’s New
 
@@ -36,16 +36,17 @@ The app reads the photo on the device and discards it after recognition. It send
 ### Release checks
 
 - Build `6` was archived from `185ba0c` on `master` using Xcode 27.2 and the iOS 27.2 SDK. Xcode exported a local Apple Distribution-signed IPA. Its signature, bundle ID, version, camera permission text, privacy manifest, and matching dSYM passed local checks.
+- Xcode uploaded `0.3.0` build `6` on December 11, 2026. App Store Connect processed the build and accepted it in the `0.3.0` draft.
 - The archived Release app passed five checks on a physical iPhone 17 Pro running iOS 27.3. It converted 20 CAD to 12.88 EUR, copied the result, and restored the selected pair after relaunch. It opened Rate History in both directions and selected an earlier point, saved and reopened EUR → GBP Offline Prices, opened the scanner camera, and applied a manually entered scanner amount.
+- Stefan confirmed that scanning a price tag with the live camera worked on the installed build `6`.
+- Verified the public privacy policy in Chrome on December 11, 2026. It covers optional camera access, on-device photo processing, saved data, and the date range sent for Rate History. [Privacy policy](https://currency-converter-help.neongrant3.chatgpt.site/#privacy)
 - The iPad Pro 13-inch (M5) simulator running iPadOS 27.0 passed five Release checks. These covered live conversion, landscape browsing, Rate History, saving and reopening Offline Prices, and manual scanner entry.
 - Shared host tests, Android release assembly, and Android release lint passed. The Android emulator also reopened a saved chart in airplane mode during development.
-- The release package contains seven 1206 × 2622 iPhone screenshots and seven 2064 × 2752 iPad screenshots from build `6`. They include a conversion, Rate History, Offline Prices, Scan Price Tag, both map views, and the currency picker. Review the selection before uploading. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+- App Store Connect has seven 1206 × 2622 iPhone screenshots and seven 2064 × 2752 iPad screenshots from build `6`. They include a conversion, Rate History, Offline Prices, Scan Price Tag, both map views, and the currency picker. The draft has the updated What’s New and App Review notes, and automatic release is selected. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
 
 ### Before submission
 
-- Update the hosted privacy policy with the optional camera and on-device photo processing disclosures from the repository. On December 11, 2026, the public policy still showed the earlier text about rate lookups and the intro setting.
-- Verify a live photo of a printed price tag on the release candidate. The development build passed an end-to-end scan with a sample image. The physical release checks covered opening the camera and confirming a manually entered amount.
-- Create the App Store Connect version and upload build `6` when the release is authorized. Xcode completed local export and signature checks. App Store Connect still needs to process the build.
+- Open the draft submission and choose **Submit for Review** when ready.
 
 ## Version 0.2.0
 

@@ -4,6 +4,8 @@
 
 The [Kotlin Multiplatform app](kmp/README.md) runs on Android, iPhone, and iPad. Browse 158 currencies on the map or search by name or code. Enter an amount or choose a preset, convert it using a Frankfurter reference rate, and copy or share the result.
 
+Save a destination rate to check common prices offline, or open Rate History for 30 days of published rates. On iPhone and iPad, photograph a price tag, confirm the amount and currencies, and use the price in the calculator. Photo recognition has a five-second limit; after a timeout, you can try another photo or enter the amount manually.
+
 ## Explore currencies
 
 Select a region on the world map or in the list, then tap the yellow Explore button to see its currencies. Tap a pin to preview its currency, then open the calculator. The shaded terrain maps and currency catalog are bundled with the app, and a rate saved for a currency pair can be used offline.
