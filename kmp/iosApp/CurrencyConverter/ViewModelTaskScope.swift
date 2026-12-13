@@ -49,6 +49,7 @@ extension Task where Success == Void, Failure == Never {
     /// Starts main-actor work owned by a feature scope and returns an individually cancellable handle.
     /// The caller owns cancellation handling within the operation.
     @MainActor
+    @discardableResult
     static func scoped(
         to scope: ViewModelTaskScope,
         operation: @escaping @MainActor () async -> Void
@@ -60,6 +61,7 @@ extension Task where Success == Void, Failure == Never {
     /// CancellationError and errors from a cancelled task skip both callbacks.
     /// Work that blocks must still provide its own background execution and cancellation bridge.
     @MainActor
+    @discardableResult
     static func scoped<Value>(
         to scope: ViewModelTaskScope,
         operation: @escaping @MainActor () async throws -> Value,
