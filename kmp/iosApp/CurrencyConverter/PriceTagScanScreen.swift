@@ -1,7 +1,12 @@
-import AVFoundation
+//
+//  PriceTagScanScreen.swift
+//  CurrencyConverter
+//
+//  Created by Stefan Bayne on 12/11/26.
+//
+
 import CurrencyShared
 import SwiftUI
-import UIKit
 
 struct PriceTagScanScreen: View {
     @Environment(\.dismiss) private var dismiss
@@ -9,6 +14,7 @@ struct PriceTagScanScreen: View {
     @StateObject private var model: PriceTagScanModel
     @State private var showsCamera = false
     @State private var picker: CurrencyPicker?
+    @State private var cameraRequest: Task<Void, Never>?
 
     init(state: ConverterUiState, actions: ConverterViewModel) {
         _model = StateObject(wrappedValue: PriceTagScanModel(state: state, actions: actions))
@@ -20,7 +26,8 @@ struct PriceTagScanScreen: View {
                 Section {
                     Button {
                         editsAmount = false
-                        Task { await openCamera() }
+                        cameraRequest?.cancel()
+                        cameraRequest = Task { await openCamera() }
                     } label: {
                         Label("scan_open_camera", systemImage: "camera")
                     }
@@ -90,7 +97,7 @@ struct PriceTagScanScreen: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("close") {
-                        model.stopReading()
+                        close()
                         dismiss()
                     }
                 }
@@ -102,6 +109,10 @@ struct PriceTagScanScreen: View {
                 if let image { model.read(image) }
             }
             .ignoresSafeArea()
+        }
+        .onDisappear {
+            // Full-screen capture temporarily hides this view; retain that camera session.
+            if !showsCamera { close() }
         }
         .sheet(item: $picker) { side in
             CurrencyPickerScreen(
@@ -115,6 +126,12 @@ struct PriceTagScanScreen: View {
                 }
             }
         }
+    }
+
+    private func close() {
+        cameraRequest?.cancel()
+        cameraRequest = nil
+        model.stopReading()
     }
 
     private func openCamera() async {
@@ -134,91 +151,5 @@ struct PriceTagScanScreen: View {
                 Text(side == .source ? "scan_price_currency" : "scan_convert_to")
             }
         }
-    }
-}
-
-@MainActor
-private final class PriceTagScanModel: ObservableObject {
-    let actions: ConverterViewModel
-    @Published var amount = ""
-    @Published var fromCode: String
-    @Published var toCode: String
-    @Published private(set) var candidates: [ScannedPrice] = []
-    @Published private(set) var selectedCandidate: Int?
-    @Published private(set) var notice: LocalizedStringKey?
-    @Published private(set) var isReading = false
-    @Published private(set) var requestingCamera = false
-
-    private var recognition: Task<Void, Never>?
-
-    init(state: ConverterUiState, actions: ConverterViewModel) {
-        self.actions = actions
-        fromCode = state.fromCode
-        toCode = state.toCode
-    }
-
-    var canApply: Bool { !isReading && actions.canUseScannedPrice(amount: amount) }
-
-    func canOpenCamera() async -> Bool {
-        guard !requestingCamera else { return false }
-        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
-            notice = "scan_camera_unavailable"
-            return false
-        }
-
-        requestingCamera = true
-        defer { requestingCamera = false }
-
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized:
-            return true
-        case .notDetermined:
-            if await AVCaptureDevice.requestAccess(for: .video) { return true }
-        default:
-            break
-        }
-        notice = "scan_camera_denied"
-        return false
-    }
-
-    func read(_ image: UIImage) {
-        stopReading()
-        guard let pixels = image.cgImage else {
-            notice = "scan_no_prices"
-            return
-        }
-        let orientation = image.imageOrientation.visionOrientation
-        notice = nil
-        isReading = true
-        recognition = Task {
-            let lines = await PriceTagTextRecognition.lines(in: pixels, orientation: orientation)
-            guard !Task.isCancelled else { return }
-            isReading = false
-            candidates = actions.scannedPrices(lines: lines)
-            selectedCandidate = nil
-            amount = ""
-            if candidates.count == 1 {
-                select(0)
-            } else if candidates.isEmpty {
-                notice = "scan_no_prices"
-            }
-        }
-    }
-
-    func stopReading() {
-        recognition?.cancel()
-        recognition = nil
-        isReading = false
-    }
-
-    func select(_ index: Int) {
-        let price = candidates[index]
-        selectedCandidate = index
-        amount = price.amount
-        if let code = price.currencyCode { fromCode = code }
-    }
-
-    func apply() -> Bool {
-        actions.useScannedPrice(amount: amount, fromCode: fromCode, toCode: toCode)
     }
 }

@@ -73,3 +73,5 @@
 "region_africa" = "Africa";
 "region_asia" = "Asia";
 "region_oceania" = "Oceania";
+
+"scan_timed_out" = "Oops! That price slipped past us. Try another photo, or enter the price manually.";
