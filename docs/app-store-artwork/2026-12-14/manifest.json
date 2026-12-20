@@ -1,0 +1,18 @@
+[
+  {
+    "file": "currency-converter-search-1920x1280.png",
+    "width": 1920,
+    "height": 1280,
+    "opaque": true,
+    "sha256": "3dc9697edd1eba6b7917a224c3642810d5c63e92483db271333aaed4e4ece09c",
+    "source": "/Users/stefanbayne/XcodeProjects/AppStoreArtwork/2026-12-12/search-results/currency-converter-search-1920x1280.png"
+  },
+  {
+    "file": "app-store-header.png",
+    "width": 3840,
+    "height": 1646,
+    "opaque": true,
+    "sha256": "9de8508265e7a5128a79737a59b0cf2e37f6323410bf3103712c696b1cd6d504",
+    "source": "/Users/stefanbayne/StudioProjects/CurrencyConverter/docs/app-store-header.png"
+  }
+]
